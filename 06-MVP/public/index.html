@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="研隙 GapMiner：本地优先的 AI 文献缺口挖掘与证据回溯工具">
+<meta name="gapminer-token" content="__GAPMINER_TOKEN__">
+<title>研隙 GapMiner · 文献缺口挖掘</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">研</div>
+    <div>
+      <div class="brand-name">研隙 <span>GapMiner</span></div>
+      <div class="brand-sub">本地优先 · 三阶段分析 · 证据可回溯</div>
+    </div>
+  </div>
+  <nav class="steps" aria-label="分析步骤">
+    <span class="step" data-step="1"><b>1</b>导入</span>
+    <span class="step" data-step="2"><b>2</b>分析</span>
+    <span class="step" data-step="3"><b>3</b>结果</span>
+  </nav>
+  <div class="top-actions">
+    <button class="btn small ghost" type="button" data-action="open-guide">使用说明</button>
+    <button class="btn small" type="button" data-action="open-settings">设置</button>
+  </div>
+</header>
+
+<main class="main" id="app" aria-live="polite">
+  <section class="card panel" style="max-width:700px;margin:40px auto">
+    <h3>正在载入研隙 GapMiner…</h3>
+    <p class="muted" style="font-size:13px">如果长时间停留在此页面，请确认 Node 服务已启动，并刷新浏览器。</p>
+  </section>
+</main>
+<div class="drawer-root" id="drawer-root"></div>
+<div class="modal-root" id="modal-root"></div>
+<div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="false"></div>
+<noscript>
+  <div style="padding:20px;text-align:center;color:#9a3412">研隙 GapMiner 需要启用 JavaScript。请使用最近两个大版本的 Chrome、Edge 或 Safari。</div>
+</noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
