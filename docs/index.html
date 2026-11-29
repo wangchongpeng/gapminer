@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研隙 GapMiner · 交互原型演示</title>
+<meta name="description" content="研隙 GapMiner：面向研究生的 AI 文献缺口挖掘助手。GitHub Pages 交互原型演示（演示数据，不解析真实 PDF、不调用 API）。">
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#fff; --ink:#15213a; --muted:#66738c; --line:#e2e8f2;
+    --accent:#2f6fed; --teal:#0f9f8f; --soft:#eef4ff; --shadow:0 12px 34px rgba(21,33,58,.09);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1100px 480px at 8% -10%, #e6efff 0%, rgba(230,239,255,0) 60%),
+      radial-gradient(900px 480px at 100% 0%, #e6faf6 0%, rgba(230,250,246,0) 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#2f6fed,#0f9f8f);box-shadow:0 6px 16px rgba(47,111,237,.26)}
+  .brand b{font-size:16px;letter-spacing:.2px}
+  .brand span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+  .nav{display:flex;gap:8px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;transition:.16s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(21,33,58,.08);border-color:#cbd8ea}
+  .btn.primary{background:linear-gradient(135deg,#2f6fed,#2457c9);color:#fff;border-color:transparent;box-shadow:0 9px 22px rgba(47,111,237,.26)}
+  .btn.ghost{background:transparent}
+  .hero{padding:46px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+  h1{font-size:44px;line-height:1.16;letter-spacing:-1px;margin:12px 0 14px}
+  .lead{font-size:15px;line-height:1.85;color:#4c5a73;max-width:680px;margin:0 0 20px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-card{background:linear-gradient(145deg,#fff,#f4f8ff);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .hero-card h3{margin:0 0 10px;font-size:14px}
+  .hero-card ul{margin:0;padding-left:18px;color:#4c5a73;font-size:12px;line-height:1.9}
+  .notice{display:flex;gap:10px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:13px 15px;font-size:12.5px;line-height:1.75;margin:10px 0 24px}
+  .notice b{white-space:nowrap}
+  .shot{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .shot-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfcfe}
+  .dot{width:9px;height:9px;border-radius:50%;background:#e2e8f2}
+  .dot.r{background:#fda4af}.dot.y{background:#fcd34d}.dot.g{background:#86efac}
+  .shot-body{max-height:520px;overflow:hidden;position:relative;background:#f8fafd}
+  .shot-body img{display:block;width:100%;height:auto}
+  .shot-body:after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(248,250,253,0),#f8fafd)}
+  .shot-cap{padding:12px 16px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  section{padding:28px 0}
+  h2{font-size:23px;letter-spacing:-.4px;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(21,33,58,.05)}
+  .card h3{margin:0 0 8px;font-size:14px}
+  .card p{margin:0;color:#4c5a73;font-size:12.5px;line-height:1.8}
+  .badge{display:inline-flex;align-items:center;gap:5px;background:var(--soft);color:#1d4ed8;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;margin-bottom:10px}
+  .links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .link{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:12.5px;font-weight:700;transition:.16s}
+  .link:hover{border-color:#c9d8ff;background:#f8fbff;transform:translateY(-1px)}
+  .link span{color:var(--muted);font-weight:600;font-size:11px}
+  footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 34px;color:var(--muted);font-size:11.5px;line-height:1.8}
+  footer a{color:var(--accent);text-decoration:none}
+  @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:28px}h1{font-size:34px}.grid{grid-template-columns:1fr}.links{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">
+      <div class="logo">研</div>
+      <div><b>研隙 GapMiner</b><span>AI 缺口挖掘助手 · 六阶段课程项目</span></div>
+    </a>
+    <nav class="nav">
+      <a class="btn ghost" href="https://github.com/wangchongpeng/gapminer" target="_blank" rel="noopener">GitHub 仓库</a>
+      <a class="btn primary" href="./prototype.html">打开交互原型</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">GitHub Pages · 交互原型演示</div>
+        <h1>把一批文献，变成可核查的选题线索</h1>
+        <p class="lead">研隙 GapMiner 面向硕士研究生开题 / 小论文阶段：从一批 PDF 中抽取证据，跨文献找到研究缺口，并给出带原文证据的研究问题与题目建议。每条结论都应能回到原文页核对。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="./prototype.html">打开交互原型 →</a>
+          <a class="btn" href="https://github.com/wangchongpeng/gapminer" target="_blank" rel="noopener">查看源码与六阶段材料</a>
+        </div>
+      </div>
+      <aside class="hero-card">
+        <h3>这个页面是什么</h3>
+        <ul>
+          <li>可点击的交互原型，使用演示数据。</li>
+          <li>展示「导入 → 三阶段分析 → 缺口 → 问题 → 题目 → 证据回溯 → 导出」。</li>
+          <li>不解析真实 PDF，不调用 API。</li>
+          <li>真实 MVP 在仓库 <code>06-MVP/</code>，需本地 Node 服务与自己的 DeepSeek Key。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <div class="notice">
+      <b>重要说明：</b>
+      <div>GitHub Pages 是静态托管，无法运行 <code>06-MVP/server.js</code> 与 API 代理；这里的交互原型不会解析真实 PDF、不会调用 DeepSeek。<b>真实分析请在本地运行 MVP</b>：<code>cd 06-MVP && MOCK_LLM=1 node server.js</code>（Mock）或 <code>node server.js</code> + 设置页填 Key（真实 API）。</div>
+    </div>
+
+    <section>
+      <div class="shot">
+        <div class="shot-top"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span style="font-size:10px;color:var(--muted);margin-left:6px">交互原型 · 结果页</span></div>
+        <div class="shot-body"><img src="./assets/result.png" alt="研隙 GapMiner 交互原型结果页：缺口、置信度、证据定位率"></div>
+        <div class="shot-cap"><span>结果页：缺口 / 置信度 / 证据定位率 / 三层结果</span><a href="./prototype.html" style="color:var(--accent);text-decoration:none;font-weight:700">体验原型 →</a></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>它解决什么问题</h2>
+      <p class="sub">不是再做一个「论文摘要器」，而是把缺口、问题、题目与原文证据串成一条可核查的链。</p>
+      <div class="grid">
+        <div class="card"><div class="badge">证据回溯</div><h3>每条结论都能点回原文</h3><p>证据由「文件 + 页码 + 逐字引文」组成；点击打开 PDF 原页并高亮。未定位的证据显式标记，不隐藏。</p></div>
+        <div class="card"><div class="badge">三阶段</div><h3>逐篇抽取 → 跨文献综合 → 选题</h3><p>先把每篇文献读成结构化画像，再做跨文献缺口去重与矛盾识别，最后生成研究问题与带可行性的题目建议。</p></div>
+        <div class="card"><div class="badge">本地优先</div><h3>文献留在本机</h3><p>PDF 在浏览器本地解析，只有必要文本块发给你自己配置的 LLM；本地服务不落盘、不记录请求体。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>六阶段材料</h2>
+      <p class="sub">需求收敛 → 产品构想 → 竞品分析 → PRD → 交互原型 → MVP。完整材料与过程证据在 GitHub 仓库。</p>
+      <div class="links">
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/blob/main/01-需求确认清单.md" target="_blank" rel="noopener">01 需求确认清单 <span>访谈与决策</span></a>
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/blob/main/02-产品形态说明书.md" target="_blank" rel="noopener">02 产品形态说明书 <span>方案 C 本地 Web</span></a>
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/blob/main/03-竞品分析报告.md" target="_blank" rel="noopener">03 竞品分析报告 <span>22 个详细竞品</span></a>
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/blob/main/04-PRD.md" target="_blank" rel="noopener">04 PRD <span>Schema v2 与 DoD</span></a>
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/tree/main/05-原型" target="_blank" rel="noopener">05 交互原型 <span>HTML + 试用脚本</span></a>
+        <a class="link" href="https://github.com/wangchongpeng/gapminer/tree/main/06-MVP" target="_blank" rel="noopener">06 MVP <span>本地 Node 应用</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>研隙 GapMiner · 研究生 AI 协作开发实践项目 · 2026</div>
+    <div>本页是 GitHub Pages 静态演示；真实 MVP 与测试材料见 <a href="https://github.com/wangchongpeng/gapminer" target="_blank" rel="noopener">GitHub 仓库</a>。原型数据为演示数据，不构成真实文献分析结论。</div>
+  </footer>
+</div>
+</body>
+</html>

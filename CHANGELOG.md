@@ -24,6 +24,8 @@
 | 06-MVP/验收报告.md | v0.1 | 2026-11-29 | — |
 | 过程证据/（关键对话记录） | v0.1 | 2026-11-29 | — |
 | README.md（仓库根） | v0.1 | 2026-11-29 | — |
+| docs/index.html | v0.1 | 2026-11-29 | — |
+| docs/prototype.html | v0.1 | 2026-11-29 | — |
 
 ## 变更记录格式
 
@@ -154,3 +156,17 @@
 - 变更原因：GitHub 上传成功（SSH，首次提交 c8b6796）与克隆验证；补充仓库链接、交付记录与过程证据
 - 对应 dialog.md 记录：2026-11-29 16:46 GitHub 上传成功/克隆验证
 - 回滚方法：本地文档可按这些文件的版本记录恢复；远端只通过新的文档提交修正，不使用 force push
+
+## v0.1 — 2026-11-29 16:47
+
+- 变更文件：dialog.md；CHANGELOG.md
+- 变更原因：GitHub 配置验收完成；二次推送 95673a2，克隆验证通过；临时 clone 清理
+- 对应 dialog.md 记录：2026-11-29 16:47 GitHub 验收完成
+- 回滚方法：文档记录；远端如需修正用新的文档提交，不使用 force push
+
+## v0.1 — 2026-11-29 16:50
+
+- 变更文件：docs/index.html；docs/prototype.html；docs/assets/result.png；docs/.nojekyll；README.md；dialog.md；CHANGELOG.md；过程证据/05…
+- 变更原因：GitHub Pages 静态演示页；落地页 + 交互原型副本 + 截图；明确标注演示数据与 Pages 限制；等待仓库 Settings→Pages 启用 main /docs
+- 对应 dialog.md 记录：2026-11-29 16:50 GitHub Pages 静态演示
+- 回滚方法：删除 docs/ 并提交；Pages 设置由用户在网页关闭/修改

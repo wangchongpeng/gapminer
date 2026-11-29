@@ -90,3 +90,12 @@
 - 克隆验证：全新目录 clone 成功；50 个 tracked 文件；README 与六阶段目录齐全
 - 二次推送：台账/过程证据更新后再次推送（见 `dialog.md` / `CHANGELOG.md`）
 - 偏差：任务书建议独立 `github-setup-test` 测试仓库；本次直接用已有 `gapminer` 做真实推送/克隆验证，未创建/删除测试仓库；`gh` 未安装，但 SSH 已满足认证要求
+
+## 5. GitHub Pages 静态演示
+
+- `docs/index.html`：落地页，说明项目、原型演示与 Pages 限制
+- `docs/prototype.html`：交互原型副本（演示数据，不解析/不调用）
+- `docs/assets/result.png`：结果页截图
+- Pages 启用：仓库 Settings → Pages → Deploy from a branch → `main` / `docs` → Save（网页操作，必须由用户完成）
+- 预期地址：<https://wangchongpeng.github.io/gapminer/>
+- 说明：GitHub Pages 不能运行 `06-MVP/server.js` 与 API 代理；在线页只是原型演示

@@ -9,6 +9,12 @@
 
 > 上图为交互原型，使用演示数据：不解析真实 PDF、不调用 API。真实 MVP 在 `06-MVP/`，会解析 PDF、调用 DeepSeek，并用 canvas 渲染 PDF 原页。
 
+## 在线演示（GitHub Pages）
+
+- 地址：<https://wangchongpeng.github.io/gapminer/>（需在仓库 Settings → Pages 启用 `main` / `docs`）
+- 内容：交互原型（演示数据，不解析真实 PDF、不调用 API）
+- 真实 MVP 需本地运行；GitHub Pages 不能运行 Node 服务
+
 ## 1. 这个项目是什么
 
 研隙 GapMiner 是一个**本地优先**的网页版 AI 工具，面向硕士研究生开题 / 小论文阶段的文献调研：

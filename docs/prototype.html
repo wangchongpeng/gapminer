@@ -1,0 +1,2024 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研隙 GapMiner · 交互原型 v0.1</title>
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#ffffff; --ink:#15213a; --muted:#66738c; --line:#e2e8f2;
+    --accent:#2f6fed; --accent-2:#0f9f8f; --soft:#eef4ff; --soft-2:#eafaf6;
+    --ok:#12805c; --warn:#b45309; --danger:#c2410c; --amber:#b7791f;
+    --shadow:0 10px 30px rgba(21,33,58,.08); --shadow-lg:0 24px 70px rgba(21,33,58,.18);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); background:
+      radial-gradient(1200px 500px at 10% -10%, #e6efff 0%, rgba(230,239,255,0) 60%),
+      radial-gradient(900px 500px at 100% 0%, #e6faf6 0%, rgba(230,250,246,0) 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  button{font:inherit;color:inherit}
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:3px solid rgba(47,111,237,.35); outline-offset:2px;
+  }
+  .topbar{
+    position:sticky; top:0; z-index:40; height:70px; display:flex; align-items:center; justify-content:space-between;
+    gap:18px; padding:0 28px; background:rgba(255,255,255,.88); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:250px}
+  .logo{
+    width:40px; height:40px; border-radius:13px; display:grid; place-items:center; color:white; font-weight:800;
+    background:linear-gradient(135deg,#2f6fed,#0f9f8f); box-shadow:0 6px 16px rgba(47,111,237,.28);
+  }
+  .brand-name{font-weight:800; letter-spacing:.2px}
+  .brand-name span{font-weight:600; color:var(--muted); font-size:13px}
+  .brand-sub{font-size:11px; color:var(--muted); margin-top:2px}
+  .steps{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px}
+  .step{display:flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px; border:1px solid transparent}
+  .step b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#edf1f8;color:var(--muted);font-size:11px}
+  .step.active{background:var(--soft); color:var(--accent); border-color:#d7e4ff}
+  .step.active b{background:var(--accent); color:white}
+  .step.done b{background:var(--soft-2); color:var(--ok)}
+  .top-actions{display:flex; gap:8px; align-items:center}
+  .btn{
+    border:1px solid var(--line); background:white; border-radius:11px; padding:9px 14px; cursor:pointer;
+    font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:7px; transition:.15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:#c9d5ea; transform:translateY(-1px); box-shadow:0 6px 16px rgba(21,33,58,.07)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none}
+  .btn.primary{background:linear-gradient(135deg,#2f6fed,#2457c9); color:white; border-color:transparent; box-shadow:0 8px 20px rgba(47,111,237,.25)}
+  .btn.primary:hover{box-shadow:0 12px 26px rgba(47,111,237,.32)}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:6px 10px; font-size:12px; border-radius:9px}
+  .btn.danger{color:var(--danger); border-color:#f0c9bd; background:#fff7f4}
+  .btn.link{border:none; background:transparent; padding:4px 6px; color:var(--accent); font-weight:600}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .main{max-width:1280px; margin:0 auto; padding:30px 28px 70px}
+  .eyebrow{font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .micro{font-size:11px; color:var(--muted); line-height:1.65}
+  .pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:4px 9px; font-size:11px; color:var(--muted); background:#fbfcfe}
+  .pill.ok{background:#ecfdf5; border-color:#bbf7d0; color:var(--ok)}
+  .pill.warn{background:#fffbeb; border-color:#fde68a; color:var(--warn)}
+  .pill.danger{background:#fff1ec; border-color:#fed7c7; color:var(--danger)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+  /* import */
+  .import-hero{display:grid; grid-template-columns:1.4fr .8fr; gap:22px; align-items:stretch; margin-bottom:22px}
+  .hero-copy{padding:22px 6px}
+  .hero-copy h1{font-size:34px; line-height:1.2; margin:10px 0 12px; letter-spacing:-.6px}
+  .hero-copy p{color:var(--muted); line-height:1.75; max-width:720px; margin:0}
+  .hero-stat{padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; background:linear-gradient(145deg,#ffffff,#f4f8ff)}
+  .hero-stat h3{margin:0; font-size:14px}
+  .hero-stat .big{font-size:28px; font-weight:800; letter-spacing:-.5px}
+  .import-grid{display:grid; grid-template-columns:1.55fr .75fr; gap:22px; align-items:start}
+  .panel{padding:20px}
+  .panel h3{margin:0 0 12px; font-size:15px}
+  .dropzone{
+    border:2px dashed #c7d6ef; border-radius:16px; padding:26px 20px; display:flex; align-items:center; gap:16px;
+    background:linear-gradient(180deg,#fbfdff,#f5f9ff); cursor:pointer; transition:.18s ease;
+  }
+  .dropzone:hover,.dropzone.dragover{border-color:var(--accent); background:#eef5ff; transform:translateY(-1px)}
+  .dz-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:white;border:1px solid var(--line);font-weight:800;color:var(--accent);font-size:12px;box-shadow:0 6px 14px rgba(21,33,58,.06)}
+  .dz-title{font-weight:800; margin-bottom:5px}
+  .demo-row{display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin:14px 0 4px}
+  .check{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); cursor:pointer}
+  .check input{accent-color:var(--accent)}
+  .file-list{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+  .file-row{display:flex; align-items:center; gap:12px; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:#fff}
+  .file-ico{width:34px;height:34px;border-radius:9px;background:#fff1ee;color:#c2410c;display:grid;place-items:center;font-size:10px;font-weight:800}
+  .file-meta{min-width:0; flex:1}
+  .file-name{font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .file-sub{font-size:11px; color:var(--muted); margin-top:2px}
+  .empty{padding:26px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line); border-radius:14px; background:#fbfcfe}
+  .side{position:sticky; top:92px; padding:20px}
+  .field{margin:13px 0}
+  .field label{display:block; font-size:12px; font-weight:700; margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 12px; font:inherit; font-size:13px;
+    background:#fff; color:var(--ink);
+  }
+  .field input::placeholder{color:#9aa6bc}
+  .budget{border:1px solid var(--line); border-radius:13px; padding:12px; background:#fafcff; margin:14px 0}
+  .budget-row{display:flex; justify-content:space-between; gap:10px; font-size:12px; padding:4px 0}
+  .budget-row b{font-variant-numeric:tabular-nums}
+  .warn-box{border:1px solid #fde68a; background:#fffbeb; color:#92400e; border-radius:12px; padding:10px 12px; font-size:12px; line-height:1.6; margin:10px 0}
+  .info-box{border:1px solid #d7e4ff; background:#f3f7ff; color:#2b4a86; border-radius:12px; padding:10px 12px; font-size:12px; line-height:1.6; margin:12px 0}
+  .hr{height:1px;background:var(--line);margin:16px 0}
+
+  /* analyzing */
+  .analyzing-wrap{max-width:980px; margin:0 auto}
+  .analyze-head{display:flex; justify-content:space-between; gap:16px; align-items:flex-start; padding:24px}
+  .analyze-head h1{margin:6px 0 6px; font-size:26px; letter-spacing:-.4px}
+  .progress-shell{height:10px;background:#edf1f8;border-radius:999px;overflow:hidden}
+  .progress-bar{height:100%;background:linear-gradient(90deg,#2f6fed,#0f9f8f);border-radius:999px;transition:width .4s ease}
+  .stage-list{margin-top:16px; display:flex; flex-direction:column; gap:10px}
+  .stage{display:grid; grid-template-columns:34px 1fr auto; gap:12px; align-items:center; padding:13px 14px; border:1px solid var(--line); border-radius:13px; background:#fff}
+  .stage .num{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#f1f5fb;color:var(--muted);font-weight:800;font-size:12px}
+  .stage.active{border-color:#c7d8ff; background:#f7faff}
+  .stage.active .num{background:var(--accent);color:white}
+  .stage.done .num{background:#e7f8f1;color:var(--ok)}
+  .stage h4{margin:0;font-size:13px}
+  .stage p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+  .stage .mini-bar{width:110px;height:6px;background:#edf1f8;border-radius:999px;overflow:hidden}
+  .stage .mini-bar i{display:block;height:100%;background:var(--accent-2);width:0;transition:width .3s}
+  .log{margin-top:16px; background:#0f172a; color:#c7d2fe; border-radius:13px; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; line-height:1.9; max-height:190px; overflow:auto}
+  .log .ok{color:#86efac}.log .warn{color:#fcd34d}.log .err{color:#fca5a5}
+  .analyze-actions{display:flex; gap:9px; flex-wrap:wrap; margin-top:16px}
+  .error-panel{border:1px solid #fed7c7;background:#fff7f4;border-radius:14px;padding:16px;margin-top:14px}
+  .error-panel b{color:var(--danger)}
+
+  /* results */
+  .results-head{display:flex; justify-content:space-between; gap:18px; align-items:flex-start; padding:22px 24px; margin-bottom:16px}
+  .results-head h1{margin:5px 0 5px;font-size:27px;letter-spacing:-.5px}
+  .result-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .stat-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:16px}
+  .stat{padding:14px 16px}
+  .stat .k{font-size:11px; color:var(--muted); font-weight:700}
+  .stat .v{font-size:24px; font-weight:800; letter-spacing:-.5px; margin-top:4px; font-variant-numeric:tabular-nums}
+  .stat .s{font-size:10px; color:var(--muted); margin-top:2px}
+  .summary-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:16px; margin-bottom:18px}
+  .summary-card{padding:18px 20px}
+  .summary-card h3{margin:0 0 12px;font-size:14px}
+  .dist-row{display:grid;grid-template-columns:64px 1fr 40px;gap:10px;align-items:center;font-size:12px;margin:9px 0}
+  .dist-bar{height:9px;background:#edf1f8;border-radius:999px;overflow:hidden}
+  .dist-bar i{display:block;height:100%;border-radius:999px}
+  .verify-line{display:flex;justify-content:space-between;font-size:12px;margin:8px 0}
+  .verify-bar{height:12px;background:#edf1f8;border-radius:999px;overflow:hidden;margin:8px 0 12px}
+  .verify-bar i{display:block;height:100%;background:linear-gradient(90deg,#0f9f8f,#34d399)}
+  .result-tabs{display:flex; gap:6px; border-bottom:1px solid var(--line); margin:20px 0 12px; overflow:auto}
+  .tab{border:none;background:transparent;padding:11px 14px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab .count{display:inline-block;margin-left:5px;background:#eef2f9;color:var(--muted);border-radius:999px;padding:1px 7px;font-size:10px}
+  .tab.active .count{background:var(--soft);color:var(--accent)}
+  .filter-bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:12px 14px;margin-bottom:14px;background:#fbfcfe;border:1px solid var(--line);border-radius:13px}
+  .filter-bar label{font-size:11px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+  .filter-bar select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:white;font-size:12px}
+  .filter-bar .grow{flex:1}
+  .result-list{display:flex;flex-direction:column;gap:12px}
+  .result-card{padding:18px 20px; border:1px solid var(--line); border-radius:16px; background:#fff; transition:.2s ease}
+  .result-card:hover{border-color:#cbd8ea; box-shadow:0 8px 24px rgba(21,33,58,.06)}
+  .result-card.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,100%{box-shadow:none}20%{box-shadow:0 0 0 4px rgba(47,111,237,.18)}}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .card-title{margin:0;font-size:15px;line-height:1.55}
+  .card-sub{font-size:11px;color:var(--muted);margin-top:4px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+  .badge.high{background:#ecfdf5;color:#047857;border-color:#bbf7d0}
+  .badge.medium{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .badge.low{background:#f4f6fa;color:#5b6b85;border-color:#e2e8f2}
+  .badge.quote{background:#eef4ff;color:#1d4ed8;border-color:#d7e4ff}
+  .badge.inference{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+  .badge.not_mentioned{background:#f4f6fa;color:#64748b;border-color:#e2e8f2}
+  .badge.scope{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+  .badge.type{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}
+  .badge.ok{background:#ecfdf5;color:#047857;border-color:#bbf7d0}
+  .badge.warn{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .badge.danger{background:#fff1ec;color:#c2410c;border-color:#fed7c7}
+  .card-body{font-size:13px;line-height:1.8;color:#2f3d56;margin:8px 0}
+  .card-body strong{color:var(--ink)}
+  .meta-line{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .evidence-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;align-items:center}
+  .ev-label{font-size:10px;color:var(--muted);font-weight:700;margin-right:2px}
+  .ev-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #dbe4f3;background:#fbfdff;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700;color:#35507a;cursor:pointer}
+  .ev-chip:hover{border-color:var(--accent);background:#f2f7ff}
+  .ev-chip .ev-status{font-weight:600;color:var(--muted)}
+  .ev-chip.ok{border-color:#bbf7d0;background:#f0fdf7;color:#047857}
+  .ev-chip.danger{border-color:#fed7c7;background:#fff7f4;color:#c2410c}
+  .ev-chip.warn{border-color:#fde68a;background:#fffbeb;color:#b45309}
+  .card-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .links{display:flex;gap:8px;flex-wrap:wrap}
+  .link-btn{border:none;background:#f4f7fd;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:700;color:#244a8f;cursor:pointer}
+  .link-btn:hover{background:#e8f0ff}
+  .link-btn:disabled{opacity:.5;cursor:not-allowed}
+  .relation{font-size:11px;color:var(--muted)}
+  .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:10px}
+  .profile-field{border-top:1px solid #f0f3f9;padding-top:8px}
+  .profile-field .flabel{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em;margin-bottom:4px;display:flex;gap:6px;align-items:center}
+  .profile-field .fvalue{font-size:12px;line-height:1.7;color:#33425d}
+  .profile-field ul{margin:0;padding-left:18px}
+  .empty-state{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px;background:#fbfcfe}
+  .empty-state h3{margin:0 0 6px;font-size:15px}
+  .empty-state p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.7}
+  .toolbar-note{font-size:11px;color:var(--muted)}
+
+  /* drawer */
+  .drawer-root{position:fixed;inset:0;z-index:60;pointer-events:none}
+  .drawer-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.28);opacity:0;transition:.2s;pointer-events:none}
+  .drawer-root.open .drawer-backdrop{opacity:1;pointer-events:auto}
+  .drawer{position:absolute;top:0;right:0;height:100%;width:min(560px,92vw);background:#fff;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:.24s ease;display:flex;flex-direction:column;pointer-events:auto}
+  .drawer-root.open .drawer{transform:translateX(0)}
+  .drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .drawer-head h3{margin:0 0 5px;font-size:15px}
+  .drawer-body{flex:1;overflow:auto;padding:18px 20px;background:#f8fafd}
+  .drawer-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff}
+  .quote-box{border:1px solid #dbe4f3;background:#fff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.7;color:#33425d;margin-bottom:14px}
+  .quote-box b{font-size:10px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.05em}
+  .paper-sheet{background:#fff;border:1px solid #e5e9f2;border-radius:12px;box-shadow:0 8px 20px rgba(21,33,58,.06);padding:22px 24px;font-family:"Songti SC","STSong",Georgia,serif;font-size:13px;line-height:2;color:#26334a}
+  .page-block + .page-block{margin-top:18px;padding-top:16px;border-top:1px dashed #e3e8f2}
+  .page-label{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.08em;margin-bottom:8px}
+  .paper-sheet mark{background:#fff3a3;padding:1px 2px;border-radius:3px}
+  .drawer-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:14px}
+
+  /* modal */
+  .modal-root{position:fixed;inset:0;z-index:80;display:none}
+  .modal-root.open{display:block}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(2px)}
+  .modal-panel{position:relative;width:min(560px,92vw);margin:7vh auto 0;background:#fff;border-radius:18px;box-shadow:var(--shadow-lg);border:1px solid var(--line);max-height:86vh;overflow:auto}
+  .modal-head{padding:20px 22px 8px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .modal-head h3{margin:0;font-size:17px}
+  .modal-body{padding:6px 22px 20px}
+  .modal-body p{font-size:13px;line-height:1.75;color:#3c4a63;margin:8px 0}
+  .modal-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;padding:0 22px 20px}
+  .modal-close{border:none;background:#f4f6fa;border-radius:9px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:16px}
+  .settings-grid{display:grid;gap:12px}
+  .test-result{border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.6;margin-top:10px;background:#f7f9fd;color:var(--muted)}
+  .test-result.ok{background:#ecfdf5;color:#047857;border:1px solid #bbf7d0}
+  .test-result.err{background:#fff7f4;color:#c2410c;border:1px solid #fed7c7}
+  .proto-list{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.8;color:#3c4a63}
+  .proto-list li{margin:3px 0}
+
+  /* toast */
+  .toast-root{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast{background:#15213a;color:#fff;border-radius:12px;padding:10px 16px;font-size:12px;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(8px);transition:.2s;max-width:90vw}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.ok{background:#0f5132}
+  .toast.err{background:#7f1d1d}
+
+  @media (max-width: 1080px){
+    .import-hero,.import-grid,.summary-grid{grid-template-columns:1fr}
+    .side{position:static}
+    .stat-grid{grid-template-columns:repeat(3,1fr)}
+    .topbar{flex-wrap:wrap;height:auto;padding:12px 18px;gap:10px}
+    .brand{min-width:0}
+  }
+  @media (max-width: 720px){
+    .main{padding:20px 14px 60px}
+    .hero-copy h1{font-size:26px}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .results-head{flex-direction:column}
+    .profile-grid{grid-template-columns:1fr}
+    .top-actions{width:100%;justify-content:flex-end}
+    .steps{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">研</div>
+    <div>
+      <div class="brand-name">研隙 <span>GapMiner</span></div>
+      <div class="brand-sub">交互原型 v0.1 · 不解析 PDF · 不连接 API</div>
+    </div>
+  </div>
+  <nav class="steps" aria-label="步骤">
+    <span class="step" data-step="1"><b>1</b>导入</span>
+    <span class="step" data-step="2"><b>2</b>分析</span>
+    <span class="step" data-step="3"><b>3</b>结果</span>
+  </nav>
+  <div class="top-actions">
+    <button class="btn small ghost" data-action="open-notes">原型说明</button>
+    <button class="btn small" data-action="open-settings">设置</button>
+  </div>
+</header>
+
+<main class="main" id="app" aria-live="polite"></main>
+<div class="drawer-root" id="drawer-root"></div>
+<div class="modal-root" id="modal-root"></div>
+<div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const state = {
+    view: 'import',
+    files: [],
+    topic: '',
+    settings: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', configured: false, demo: false },
+    demoFailPaper: false,
+    demoApiFail: false,
+    analysis: null,
+    results: null,
+    activeTab: 'gaps',
+    filters: { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false },
+    candidates: new Set(),
+    drawerEid: null,
+    drawerPage: null,
+    modal: null,
+    pendingStart: false,
+    pendingExportFormat: null,
+    stepTimer: null,
+    elapsedTimer: null
+  };
+
+  const SAMPLE_FILES = [
+    { name: '注意力机制在推荐系统中的应用综述.pdf', size: 2_480_000 },
+    { name: 'Contrastive Learning for Cold-Start Recommendation.pdf', size: 1_920_000 },
+    { name: '多模态推荐系统研究进展.pdf', size: 3_150_000 },
+    { name: 'A Survey on Graph Neural Networks for Recommendation.pdf', size: 2_760_000 },
+    { name: '用户行为序列建模方法研究.pdf', size: 1_680_000 }
+  ];
+
+  const TYPE_LABEL = {
+    method: '方法缺口', population: '对象/人群缺口', mechanism: '机制缺口',
+    measurement: '测量缺口', context: '情境缺口', contradiction: '矛盾/不一致'
+  };
+
+  const PAPER_TEMPLATES = [
+    {
+      title: '注意力机制在推荐系统中的应用综述',
+      pages: [
+        { page: 1, text: '近年来，注意力机制在推荐系统中得到广泛应用。已有综述通常报告显著增益，但对增益来源的解释并不一致。' },
+        { page: 2, text: '在冷启动场景中，跨模态对齐模块常与对比学习联合使用。然而，多数工作没有报告对齐模块的独立消融结果，难以判断其真实贡献。' },
+        { page: 3, text: '评价指标仍以 Recall 和 NDCG 为主，覆盖率与多样性较少被同时报告。这使得推荐结果的长期生态影响难以评估。' }
+      ],
+      profile: {
+        research_problem: { value: '注意力机制在推荐中的增益来源不清', basis: 'quote', evidence: [{ paperId: 'P1', page: 1, quote: '已有综述通常报告显著增益，但对增益来源的解释并不一致。' }] },
+        method: { value: '综述', basis: 'quote', evidence: [{ paperId: 'P1', page: 1, quote: '近年来，注意力机制在推荐系统中得到广泛应用。' }] },
+        data: { value: '未提及', basis: 'not_mentioned', evidence: [] },
+        findings: { value: ['注意力机制被广泛使用', '增益来源解释不一致'], basis: 'quote', evidence: [{ paperId: 'P1', page: 1, quote: '已有综述通常报告显著增益，但对增益来源的解释并不一致。' }] },
+        limitations: { value: ['评价指标以精度为主'], basis: 'quote', evidence: [{ paperId: 'P1', page: 3, quote: '评价指标仍以 Recall 和 NDCG 为主，覆盖率与多样性较少被同时报告。' }] }
+      }
+    },
+    {
+      title: 'Contrastive Learning for Cold-Start Recommendation',
+      pages: [
+        { page: 1, text: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' },
+        { page: 2, text: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' },
+        { page: 3, text: '研究未覆盖中文社交电商场景，跨语言迁移仍需验证。' }
+      ],
+      profile: {
+        research_problem: { value: '对比学习能否稳定改善冷启动推荐', basis: 'quote', evidence: [{ paperId: 'P2', page: 2, quote: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' }] },
+        method: { value: '对比学习 + 实验', basis: 'quote', evidence: [{ paperId: 'P2', page: 2, quote: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' }] },
+        data: { value: '英文电商平台', basis: 'quote', evidence: [{ paperId: 'P2', page: 1, quote: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' }] },
+        findings: { value: ['冷启动提升不稳定'], basis: 'quote', evidence: [{ paperId: 'P2', page: 2, quote: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' }] },
+        limitations: { value: ['未覆盖中文场景', '未报告对齐消融'], basis: 'quote', evidence: [{ paperId: 'P2', page: 3, quote: '研究未覆盖中文社交电商场景，跨语言迁移仍需验证。' }] }
+      }
+    },
+    {
+      title: '多模态推荐系统研究进展',
+      pages: [
+        { page: 1, text: '多模态推荐系统通常融合文本、图像与行为信号，以缓解单一模态的信息不足。' },
+        { page: 2, text: '长期偏好建模主要依赖自注意力，因果识别方法尚未被系统引入。' },
+        { page: 3, text: '多数研究报告了精度提升，但未同时评估覆盖率和多样性。' }
+      ],
+      profile: {
+        research_problem: { value: '长期偏好建模的有效性来源', basis: 'quote', evidence: [{ paperId: 'P3', page: 2, quote: '长期偏好建模主要依赖自注意力，因果识别方法尚未被系统引入。' }] },
+        method: { value: '自注意力序列模型', basis: 'quote', evidence: [{ paperId: 'P3', page: 2, quote: '长期偏好建模主要依赖自注意力，因果识别方法尚未被系统引入。' }] },
+        data: { value: '未提及', basis: 'not_mentioned', evidence: [] },
+        findings: { value: ['精度提升'], basis: 'quote', evidence: [{ paperId: 'P3', page: 3, quote: '多数研究报告了精度提升，但未同时评估覆盖率和多样性。' }] },
+        limitations: { value: ['缺少因果识别', '指标单一'], basis: 'quote', evidence: [{ paperId: 'P3', page: 2, quote: '长期偏好建模主要依赖自注意力，因果识别方法尚未被系统引入。' }, { paperId: 'P3', page: 3, quote: '多数研究报告了精度提升，但未同时评估覆盖率和多样性。' }] }
+      }
+    },
+    {
+      title: 'A Survey on Graph Neural Networks for Recommendation',
+      pages: [
+        { page: 1, text: '与早期综述不同，我们发现图神经网络带来的增益在部分数据集上并不显著。' },
+        { page: 2, text: '跨域推荐中的负迁移风险在冷启动条件下仍缺少系统研究。' },
+        { page: 3, text: '现有工作对图结构质量与推荐增益之间的关系讨论有限。' }
+      ],
+      profile: {
+        research_problem: { value: '图神经网络推荐增益是否稳定', basis: 'quote', evidence: [{ paperId: 'P4', page: 1, quote: '图神经网络带来的增益在部分数据集上并不显著' }] },
+        method: { value: '综述 / 再评估', basis: 'quote', evidence: [{ paperId: 'P4', page: 1, quote: '与早期综述不同，我们发现图神经网络带来的增益在部分数据集上并不显著。' }] },
+        data: { value: '多个公开数据集', basis: 'inference', evidence: [] },
+        findings: { value: ['部分数据集增益不显著'], basis: 'quote', evidence: [{ paperId: 'P4', page: 1, quote: '图神经网络带来的增益在部分数据集上并不显著。' }] },
+        limitations: { value: ['负迁移风险缺少研究'], basis: 'quote', evidence: [{ paperId: 'P4', page: 2, quote: '跨域推荐中的负迁移风险在冷启动条件下仍缺少系统研究。' }] }
+      }
+    },
+    {
+      title: '用户行为序列建模方法研究',
+      pages: [
+        { page: 1, text: '中文社交电商的用户行为与英文平台存在显著差异。' },
+        { page: 2, text: '现有跨域方法多假设源域与目标域共享相同的用户偏好结构。' },
+        { page: 3, text: '覆盖率与多样性在中文场景中的联合评估仍缺少基准。' }
+      ],
+      profile: {
+        research_problem: { value: '中文社交电商用户行为的特殊性', basis: 'quote', evidence: [{ paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异' }] },
+        method: { value: '实证分析', basis: 'inference', evidence: [] },
+        data: { value: '中文社交电商', basis: 'quote', evidence: [{ paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异。' }] },
+        findings: { value: ['中英文行为差异显著'], basis: 'quote', evidence: [{ paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异。' }] },
+        limitations: { value: ['样本规模有限'], basis: 'inference', evidence: [] }
+      }
+    }
+  ];
+
+  const GAP_DEFS = [
+    {
+      id: 'G1', type: 'method', scope: 'within_corpus', corpus_size: 5,
+      statement: '多模态冷启动推荐缺少跨模态对齐模块的独立消融证据',
+      why_gap: '本批文献多把对齐与对比学习联合报告，无法判断对齐本身的贡献。',
+      confidence: 'high', confidence_reason: 'P1 与 P2 均直接指出消融缺失或提升不稳定，证据相互印证。',
+      evidence: [
+        { paperId: 'P1', page: 2, quote: '在冷启动场景中，跨模态对齐模块常与对比学习联合使用。然而，多数工作没有报告对齐模块的独立消融结果，难以判断其真实贡献。' },
+        { paperId: 'P2', page: 2, quote: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' }
+      ]
+    },
+    {
+      id: 'G2', type: 'population', scope: 'within_corpus', corpus_size: 5,
+      statement: '现有研究以英文电商平台为主，中文社交电商场景证据不足',
+      why_gap: '本批仅 1 篇直接讨论中文场景，且未做跨语言对照实验。',
+      confidence: 'medium', confidence_reason: '2 篇提及场景限制，但缺少跨语言对照。',
+      evidence: [
+        { paperId: 'P2', page: 1, quote: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' },
+        { paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异' }
+      ]
+    },
+    {
+      id: 'G3', type: 'mechanism', scope: 'within_corpus', corpus_size: 5,
+      statement: '序列推荐的长期偏好建模仍以注意力为主，因果识别证据不足',
+      why_gap: '仅 1 篇讨论序列建模，未系统比较因果方法。',
+      confidence: 'medium', confidence_reason: '直接证据来自 P3；另一条证据未能在原文定位。',
+      evidence: [
+        { paperId: 'P3', page: 2, quote: '长期偏好建模主要依赖自注意力，因果识别方法尚未被系统引入。' },
+        { paperId: 'P1', page: 3, quote: '现有工作已系统比较因果发现与注意力机制的长期收益。' }
+      ]
+    },
+    {
+      id: 'G4', type: 'measurement', scope: 'within_corpus', corpus_size: 5,
+      statement: '多模态推荐评价集中在精度，缺少覆盖率与多样性的联合评估',
+      why_gap: '3 篇文献提到指标单一，未给出联合基准。',
+      confidence: 'high', confidence_reason: 'P1 与 P3 直接指出覆盖率、多样性报告不足。',
+      evidence: [
+        { paperId: 'P1', page: 3, quote: '评价指标仍以 Recall 和 NDCG 为主，覆盖率与多样性较少被同时报告。' },
+        { paperId: 'P3', page: 3, quote: '多数研究报告了精度提升，但未同时评估覆盖率和多样性。' }
+      ]
+    },
+    {
+      id: 'G5', type: 'context', scope: 'within_corpus', corpus_size: 5,
+      statement: '跨域推荐在冷启动条件下的负迁移风险研究不足',
+      why_gap: '仅 1 篇直接讨论负迁移，未给出缓解方案。',
+      confidence: 'low', confidence_reason: '单一文献的间接证据，置信度低。',
+      evidence: [
+        { paperId: 'P4', page: 2, quote: '跨域推荐中的负迁移风险在冷启动条件下仍缺少系统研究。' },
+        { paperId: 'P5', page: 2, quote: '现有跨域方法多假设源域与目标域共享相同的用户偏好结构。' }
+      ]
+    },
+    {
+      id: 'G6', type: 'contradiction', scope: 'within_corpus', corpus_size: 5,
+      statement: '两篇综述对图神经网络在推荐中的增益结论不一致',
+      why_gap: 'P1 报告显著增益，P4 认为部分数据集不显著，尚未见统一解释。',
+      confidence: 'high', confidence_reason: '两篇综述结论直接冲突，且均提供原文依据。',
+      evidence: [
+        { paperId: 'P1', page: 1, quote: '已有综述通常报告显著增益，但对增益来源的解释并不一致。' },
+        { paperId: 'P4', page: 1, quote: '图神经网络带来的增益在部分数据集上并不显著' }
+      ]
+    }
+  ];
+
+  const QUESTION_DEFS = [
+    {
+      id: 'Q1', gap_ids: ['G1'],
+      question: '跨模态对齐模块对冷启动推荐收益的独立贡献有多大？',
+      hypothesis: '对齐模块的增益主要来自模态间语义一致性，而非参数规模。',
+      confidence: 'high', confidence_reason: '直接建立在 G1 的两条证据上。',
+      evidence: [
+        { paperId: 'P1', page: 2, quote: '在冷启动场景中，跨模态对齐模块常与对比学习联合使用。然而，多数工作没有报告对齐模块的独立消融结果，难以判断其真实贡献。' },
+        { paperId: 'P2', page: 2, quote: '对比学习在冷启动用户上的提升并不稳定，部分数据集上甚至出现负迁移。' }
+      ]
+    },
+    {
+      id: 'Q2', gap_ids: ['G1', 'G4'],
+      question: '如何在同一基准上联合评估精度、覆盖率与多样性？',
+      hypothesis: '联合指标会改变多模态推荐方法的排序。',
+      confidence: 'medium', confidence_reason: 'G1/G4 提供指标缺失证据，但无现成基准。',
+      evidence: [
+        { paperId: 'P1', page: 3, quote: '评价指标仍以 Recall 和 NDCG 为主，覆盖率与多样性较少被同时报告。' },
+        { paperId: 'P3', page: 3, quote: '多数研究报告了精度提升，但未同时评估覆盖率和多样性。' }
+      ]
+    },
+    {
+      id: 'Q3', gap_ids: ['G2'],
+      question: '中文社交电商场景下，跨语言迁移是否会放大冷启动偏差？',
+      hypothesis: '语言与文化差异会显著影响迁移效果。',
+      confidence: 'medium', confidence_reason: 'G2 的场景证据支持，但缺少跨语言实验。',
+      evidence: [
+        { paperId: 'P2', page: 1, quote: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' },
+        { paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异' }
+      ]
+    },
+    {
+      id: 'Q4', gap_ids: ['G6'],
+      question: '图神经网络推荐增益的异质性由哪些数据特征决定？',
+      hypothesis: '稀疏度与图结构质量是主要调节变量。',
+      confidence: 'medium', confidence_reason: 'G6 的两篇综述结论冲突，提示调节变量存在。',
+      evidence: [
+        { paperId: 'P1', page: 1, quote: '已有综述通常报告显著增益，但对增益来源的解释并不一致。' },
+        { paperId: 'P4', page: 1, quote: '图神经网络带来的增益在部分数据集上并不显著' }
+      ]
+    }
+  ];
+
+  const TOPIC_DEFS = [
+    {
+      id: 'T1', question_ids: ['Q1', 'Q2'],
+      title: '面向中文社交电商的多模态冷启动推荐：对齐消融与联合评估',
+      rationale: '把 Q1 的机制问题与 Q2 的评估问题合并，避免只做单点精度提升。',
+      innovation: '相对本批文献，首次在对齐消融的同时报告覆盖率与多样性，并落到中文场景。',
+      feasibility: { data: '公开中文电商数据集 + 小规模标注', method: '对比学习 + 消融实验 + 多目标评估' },
+      risks: '中文数据获取与标注成本；外部效度有限。',
+      confidence: 'medium', confidence_reason: '问题有证据支撑，但数据可行性需验证。',
+      evidence: [
+        { paperId: 'P1', page: 2, quote: '在冷启动场景中，跨模态对齐模块常与对比学习联合使用。然而，多数工作没有报告对齐模块的独立消融结果，难以判断其真实贡献。' },
+        { paperId: 'P2', page: 1, quote: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' },
+        { paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异' }
+      ]
+    },
+    {
+      id: 'T2', question_ids: ['Q3'],
+      title: '跨语言冷启动推荐的偏差测量与迁移校正',
+      rationale: '把语言与文化差异作为显式变量，而不是只做语言适配。',
+      innovation: '用偏差度量连接跨语言迁移与冷启动，形成可检验的校正策略。',
+      feasibility: { data: '中英文公开数据集', method: '跨域迁移 + 偏差度量 + 对照实验' },
+      risks: '跨语言对齐质量；文化变量难以操作化。',
+      confidence: 'medium', confidence_reason: '场景证据明确，方法可行性需预实验。',
+      evidence: [
+        { paperId: 'P2', page: 1, quote: '我们的实验数据来自英文电商平台，用户评论与商品描述均为英文。' },
+        { paperId: 'P5', page: 1, quote: '中文社交电商的用户行为与英文平台存在显著差异' }
+      ]
+    },
+    {
+      id: 'T3', question_ids: ['Q4'],
+      title: '图神经网络推荐增益的异质性：基于多综述证据的再评估',
+      rationale: '用本批文献的结论冲突做元分析，而不是再做一次单点实验。',
+      innovation: '相对本批文献，把「增益是否稳定」本身作为研究对象，并提取调节变量。',
+      feasibility: { data: '本批综述与公开基准结果', method: '元分析 + 调节变量回归' },
+      risks: '文献异质性与发表偏差；基准不可比。',
+      confidence: 'high', confidence_reason: '两篇综述直接冲突，元分析路径清晰。',
+      evidence: [
+        { paperId: 'P1', page: 1, quote: '已有综述通常报告显著增益，但对增益来源的解释并不一致。' },
+        { paperId: 'P4', page: 1, quote: '图神经网络带来的增益在部分数据集上并不显著' }
+      ]
+    }
+  ];
+
+  // ---------- utils ----------
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function fmtSize(bytes) {
+    if (!bytes) return '0 B';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function shortName(name, max = 34) {
+    if (!name) return '';
+    return name.length > max ? name.slice(0, max - 1) + '…' : name;
+  }
+  function uid(prefix) {
+    return prefix + Math.random().toString(36).slice(2, 8);
+  }
+  function nowTime() {
+    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
+  function clone(o) {
+    return JSON.parse(JSON.stringify(o));
+  }
+  function norm(s) {
+    return String(s || '').replace(/\s+/g, '').toLowerCase();
+  }
+  function confRank(c) {
+    return c === 'high' ? 3 : c === 'medium' ? 2 : 1;
+  }
+  function confLabel(c) {
+    return c === 'high' ? '高置信' : c === 'medium' ? '中置信' : '低置信';
+  }
+  function statusMeta(status) {
+    switch (status) {
+      case 'located': return { cls: 'ok', short: '可定位', label: '引文可定位' };
+      case 'located_cross_page': return { cls: 'ok', short: '跨页', label: '跨页可定位' };
+      case 'too_short': return { cls: 'warn', short: '过短', label: '引文过短，无法可靠定位' };
+      case 'not_in_sent_text': return { cls: 'warn', short: '未发送', label: '该页未发送给模型' };
+      case 'not_grounded': return { cls: 'danger', short: '未发送', label: '证据落在未发送区间' };
+      default: return { cls: 'danger', short: '未定位', label: '未在原文定位' };
+    }
+  }
+  function basisBadge(basis) {
+    if (basis === 'quote') return '<span class="badge quote">原文</span>';
+    if (basis === 'inference') return '<span class="badge inference">推断</span>';
+    return '<span class="badge not_mentioned">未提及</span>';
+  }
+  function typeLabel(t) { return TYPE_LABEL[t] || t; }
+  function statusOf(ev) { return ev.status || 'not_found'; }
+  function isLocated(ev) { return ev.status === 'located' || ev.status === 'located_cross_page'; }
+
+  function toast(msg, type = '') {
+    const root = $('#toast-root');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    root.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 220);
+    }, 2800);
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem('gapminer.prototype.settings');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object') {
+        state.settings = { ...state.settings, ...saved };
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function saveSettings() {
+    try {
+      localStorage.setItem('gapminer.prototype.settings', JSON.stringify({
+        baseUrl: state.settings.baseUrl,
+        model: state.settings.model,
+        configured: state.settings.configured,
+        demo: state.settings.demo
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  // ---------- files ----------
+  function addFiles(fileList) {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    let rejected = 0;
+    let added = 0;
+    for (const f of incoming) {
+      if (state.files.length >= 30) { toast('单批最多 30 篇，已忽略多余文件', 'err'); break; }
+      const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+      if (!isPdf) { rejected++; continue; }
+      if (f.size > 20 * 1024 * 1024) { rejected++; continue; }
+      if (state.files.some(x => x.name === f.name && x.size === f.size)) {
+        toast('已存在同名文件：' + shortName(f.name), 'err');
+        continue;
+      }
+      state.files.push({ id: uid('F'), name: f.name, size: f.size, isSample: false });
+      added++;
+    }
+    if (rejected) toast('已忽略 ' + rejected + ' 个非 PDF 或超过 20MB 的文件', 'err');
+    if (added) toast('已加入 ' + added + ' 篇文献（仅清单，不解析正文）', 'ok');
+    if (state.files.length > 5) toast('原型结果覆盖前 5 篇文献', '');
+    render();
+  }
+
+  function loadSamples() {
+    state.files = SAMPLE_FILES.map((f, i) => ({
+      id: 'S' + (i + 1), name: f.name, size: f.size, isSample: true
+    }));
+    toast('已载入 5 篇示例文献（仅清单）', 'ok');
+    render();
+  }
+
+  function removeFile(id) {
+    state.files = state.files.filter(f => f.id !== id);
+    render();
+  }
+
+  // ---------- analysis ----------
+  function canStart() {
+    if (state.files.length === 0) { toast('请先选择至少 1 篇 PDF', 'err'); return false; }
+    if (state.files.length < 3) {
+      toast('原型演示需要至少 3 篇文献才能展示跨文献缺口；可点「载入 5 篇示例文献」', 'err');
+      return false;
+    }
+    return true;
+  }
+
+  function startAnalysis() {
+    if (!canStart()) return;
+    if (!state.settings.configured) {
+      state.pendingStart = true;
+      openModal('demo-config');
+      return;
+    }
+    beginAnalysis();
+  }
+
+  function beginAnalysis() {
+    closeModal();
+    const demoCount = Math.min(5, state.files.length);
+    const plan = [];
+    for (let i = 0; i < demoCount; i++) {
+      plan.push({
+        stage: 1, paperId: 'P' + (i + 1), indexInStage: i + 1, stageTotal: demoCount,
+        label: '逐篇抽取画像与候选缺口：' + shortName(state.files[i].name, 30),
+        duration: 650 + i * 110,
+        fail: state.demoFailPaper && i === demoCount - 1
+      });
+    }
+    const batchCount = Math.max(1, Math.ceil(demoCount / 3));
+    for (let b = 0; b < batchCount; b++) {
+      plan.push({
+        stage: 2, indexInStage: b + 1, stageTotal: batchCount,
+        label: '跨文献综合与缺口去重：第 ' + (b + 1) + '/' + batchCount + ' 批',
+        duration: 900,
+        failApi: state.demoApiFail && b === 0
+      });
+    }
+    plan.push({ stage: 3, indexInStage: 1, stageTotal: 1, label: '生成研究问题与题目建议', duration: 950 });
+
+    state.analysis = {
+      status: 'running',
+      plan,
+      index: 0,
+      stageDone: { 1: 0, 2: 0, 3: 0 },
+      stageTotal: { 1: demoCount, 2: batchCount, 3: 1 },
+      failed: new Set(),
+      failedConsumed: false,
+      apiFailConsumed: false,
+      startedAt: Date.now(),
+      elapsed: 0,
+      errorCode: null,
+      log: [],
+      demoCount
+    };
+    state.view = 'analyzing';
+    state.results = null;
+    render();
+    startElapsedTimer();
+    runNext();
+  }
+
+  function logLine(kind, text) {
+    if (!state.analysis) return;
+    state.analysis.log.push({ time: nowTime(), kind, text });
+    if (state.analysis.log.length > 12) state.analysis.log.shift();
+  }
+
+  function runNext() {
+    const a = state.analysis;
+    if (!a || a.status !== 'running') return;
+    if (a.index >= a.plan.length) {
+      finishAnalysis();
+      return;
+    }
+    const step = a.plan[a.index];
+    a.current = step;
+    render();
+    state.stepTimer = setTimeout(() => {
+      if (a.status !== 'running') return;
+      if (step.failApi && !a.apiFailConsumed) {
+        a.apiFailConsumed = true;
+        a.status = 'error';
+        a.errorCode = 'E-18';
+        logLine('err', 'Stage 2 请求失败：E-18 上游 5xx（原型模拟）');
+        render();
+        return;
+      }
+      if (step.fail && !a.failedConsumed) {
+        a.failed.add(step.paperId);
+        a.failedConsumed = true;
+        logLine('warn', step.paperId + ' 抽取失败，已跳过（原型模拟）');
+      } else {
+        a.stageDone[step.stage] = (a.stageDone[step.stage] || 0) + 1;
+        logLine('ok', step.label);
+      }
+      a.index++;
+      render();
+      runNext();
+    }, step.duration);
+  }
+
+  function startElapsedTimer() {
+    clearInterval(state.elapsedTimer);
+    state.elapsedTimer = setInterval(() => {
+      const a = state.analysis;
+      if (!a) return;
+      if (a.status === 'running') {
+        a.elapsed = Date.now() - a.startedAt;
+        const el = document.querySelector('[data-elapsed]');
+        if (el) el.textContent = (a.elapsed / 1000).toFixed(1) + 's';
+      }
+    }, 400);
+  }
+
+  function clearTimers() {
+    clearTimeout(state.stepTimer);
+    clearInterval(state.elapsedTimer);
+    state.stepTimer = null;
+    state.elapsedTimer = null;
+  }
+
+  function cancelAnalysis() {
+    const a = state.analysis;
+    if (!a || a.status !== 'running') return;
+    clearTimers();
+    a.elapsed = Date.now() - a.startedAt;
+    a.status = 'cancelled';
+    a.current = null;
+    render();
+    toast('已取消；已解析文件与已完成阶段保留', '');
+  }
+
+  function resumeAnalysis() {
+    const a = state.analysis;
+    if (!a) return;
+    a.status = 'running';
+    a.startedAt = Date.now() - a.elapsed;
+    render();
+    startElapsedTimer();
+    runNext();
+  }
+
+  function retryAnalysis() {
+    const a = state.analysis;
+    if (!a) return;
+    a.status = 'running';
+    a.errorCode = null;
+    a.startedAt = Date.now() - a.elapsed;
+    render();
+    startElapsedTimer();
+    runNext();
+  }
+
+  function finishAnalysis() {
+    clearTimers();
+    const a = state.analysis;
+    if (!a) return;
+    a.status = 'done';
+    a.elapsed = Date.now() - a.startedAt;
+    state.results = buildResults(a);
+    state.view = 'results';
+    state.activeTab = 'gaps';
+    state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+    render();
+    toast('分析完成（原型演示数据）', 'ok');
+  }
+
+  function backToImport() {
+    clearTimers();
+    state.analysis = null;
+    state.view = 'import';
+    render();
+  }
+
+  // ---------- results ----------
+  function buildResults(analysis) {
+    const demoCount = Math.min(5, state.files.length);
+    const failed = analysis ? analysis.failed : new Set();
+    const papers = PAPER_TEMPLATES.slice(0, demoCount).map((t, i) => {
+      const p = clone(t);
+      return {
+        id: 'P' + (i + 1),
+        file: state.files[i].name,
+        title: p.title,
+        pages: p.pages,
+        pageCount: p.pages.length,
+        profile: p.profile,
+        wasTruncated: false
+      };
+    }).filter(p => !failed.has(p.id));
+
+    const available = new Set(papers.map(p => p.id));
+    const pageIndex = {};
+    papers.forEach(p => {
+      pageIndex[p.id] = {};
+      p.pages.forEach(pg => { pageIndex[p.id][pg.page] = pg.text; });
+    });
+
+    const gaps = clone(GAP_DEFS).map(g => {
+      g.evidence = g.evidence.filter(ev => available.has(ev.paperId));
+      g.corpus_size = papers.length;
+      return g;
+    }).filter(g => {
+      if (!g.evidence.length) return false;
+      if (g.type === 'contradiction') {
+        return new Set(g.evidence.map(e => e.paperId)).size >= 2;
+      }
+      return true;
+    });
+
+    const gapIds = new Set(gaps.map(g => g.id));
+    const questions = clone(QUESTION_DEFS).map(q => {
+      q.gap_ids = q.gap_ids.filter(id => gapIds.has(id));
+      q.evidence = q.evidence.filter(ev => available.has(ev.paperId));
+      return q;
+    }).filter(q => q.gap_ids.length > 0 && q.evidence.length > 0);
+
+    const questionIds = new Set(questions.map(q => q.id));
+    const topics = clone(TOPIC_DEFS).map(t => {
+      t.question_ids = t.question_ids.filter(id => questionIds.has(id));
+      t.evidence = t.evidence.filter(ev => available.has(ev.paperId));
+      return t;
+    }).filter(t => t.question_ids.length > 0 && t.evidence.length > 0);
+
+    const results = {
+      run_id: 'R' + Date.now().toString(36),
+      generated_at: new Date().toISOString(),
+      papers, gaps, questions, topics,
+      coverage: { processed: papers.length, demo: demoCount, requested: state.files.length, failed: Array.from(failed) },
+      analysis: {
+        calls: analysis ? analysis.plan.length : 0,
+        elapsed_ms: analysis ? analysis.elapsed : 0
+      },
+      evidenceMap: {},
+      verification: { total: 0, located: 0, notFound: 0, tooShort: 0, notSent: 0, rate: 0 },
+      candidates: []
+    };
+
+    let eidCounter = 0;
+    const statMap = new Map();
+
+    function locateQuote(paperId, page, quote, pageEnd) {
+      if (!available.has(paperId)) return 'not_in_sent_text';
+      const text = pageIndex[paperId] && pageIndex[paperId][page];
+      if (typeof text !== 'string') return 'not_in_sent_text';
+      if (String(quote || '').trim().length < 20) return 'too_short';
+      if (norm(text).includes(norm(quote))) return 'located';
+      if (pageEnd) {
+        const text2 = pageIndex[paperId][pageEnd];
+        if (typeof text2 === 'string' && norm(text + '\n' + text2).includes(norm(quote))) return 'located_cross_page';
+      }
+      return 'not_found';
+    }
+
+    function addEvidence(ev) {
+      ev = ev || {};
+      ev.eid = 'E' + (++eidCounter);
+      ev.status = locateQuote(ev.paperId, ev.page, ev.quote, ev.pageEnd);
+      results.evidenceMap[ev.eid] = ev;
+      const key = ev.paperId + '|' + ev.page + '|' + ev.quote;
+      if (!statMap.has(key)) statMap.set(key, ev.status);
+      return ev;
+    }
+
+    papers.forEach(p => {
+      Object.keys(p.profile).forEach(k => {
+        const f = p.profile[k];
+        if (f && Array.isArray(f.evidence)) f.evidence = f.evidence.map(addEvidence);
+      });
+    });
+    gaps.forEach(g => { g.evidence = g.evidence.map(addEvidence); });
+    questions.forEach(q => { q.evidence = q.evidence.map(addEvidence); });
+    topics.forEach(t => { t.evidence = t.evidence.map(addEvidence); });
+
+    const stats = { total: statMap.size, located: 0, notFound: 0, tooShort: 0, notSent: 0 };
+    for (const status of statMap.values()) {
+      if (status === 'located' || status === 'located_cross_page') stats.located++;
+      else if (status === 'too_short') stats.tooShort++;
+      else if (status === 'not_in_sent_text' || status === 'not_grounded') stats.notSent++;
+      else stats.notFound++;
+    }
+    stats.rate = stats.total ? Math.round(stats.located / stats.total * 100) : 0;
+    results.verification = stats;
+    results.candidates = Array.from(state.candidates);
+    return results;
+  }
+
+  // ---------- filtering ----------
+  function hasUnlocated(item) {
+    return (item.evidence || []).some(ev => !isLocated(ev));
+  }
+  function filteredGaps() {
+    if (!state.results) return [];
+    let list = state.results.gaps.slice();
+    if (state.filters.type !== 'all') list = list.filter(g => g.type === state.filters.type);
+    if (state.filters.confidence !== 'all') list = list.filter(g => g.confidence === state.filters.confidence);
+    if (state.filters.unlocated) list = list.filter(g => hasUnlocated(g));
+    if (state.filters.sort === 'evidence') list.sort((a, b) => b.evidence.length - a.evidence.length);
+    else if (state.filters.sort === 'type') list.sort((a, b) => a.type.localeCompare(b.type));
+    else list.sort((a, b) => confRank(b.confidence) - confRank(a.confidence));
+    return list;
+  }
+  function filteredQuestions() {
+    if (!state.results) return [];
+    let list = state.results.questions.slice();
+    if (state.filters.confidence !== 'all') list = list.filter(q => q.confidence === state.filters.confidence);
+    if (state.filters.unlocated) list = list.filter(q => hasUnlocated(q));
+    if (state.filters.sort === 'evidence') list.sort((a, b) => b.evidence.length - a.evidence.length);
+    else list.sort((a, b) => confRank(b.confidence) - confRank(a.confidence));
+    return list;
+  }
+  function filteredTopics() {
+    if (!state.results) return [];
+    let list = state.results.topics.slice();
+    if (state.filters.confidence !== 'all') list = list.filter(t => t.confidence === state.filters.confidence);
+    if (state.filters.unlocated) list = list.filter(t => hasUnlocated(t));
+    if (state.filters.sort === 'evidence') list.sort((a, b) => b.evidence.length - a.evidence.length);
+    else list.sort((a, b) => confRank(b.confidence) - confRank(a.confidence));
+    return list;
+  }
+
+  function relatedQuestions(gapId) {
+    return state.results ? state.results.questions.filter(q => q.gap_ids.includes(gapId)) : [];
+  }
+  function relatedTopicsForGap(gapId) {
+    if (!state.results) return [];
+    const qids = new Set(relatedQuestions(gapId).map(q => q.id));
+    return state.results.topics.filter(t => t.question_ids.some(id => qids.has(id)));
+  }
+  function relatedTopicsForQuestion(qid) {
+    return state.results ? state.results.topics.filter(t => t.question_ids.includes(qid)) : [];
+  }
+  function paperById(id) {
+    return state.results ? state.results.papers.find(p => p.id === id) : null;
+  }
+  function evidenceChip(ev) {
+    const meta = statusMeta(statusOf(ev));
+    const p = paperById(ev.paperId);
+    return `<button type="button" class="ev-chip ${meta.cls}" data-action="open-evidence" data-eid="${ev.eid}" title="${esc(ev.quote)}">
+      <span class="dot"></span>${p ? esc(p.id) : esc(ev.paperId)} · p.${ev.page} <span class="ev-status">${meta.short}</span>
+    </button>`;
+  }
+
+  // ---------- render ----------
+  function render() {
+    const app = $('#app');
+    if (!app) return;
+    if (state.view === 'import') app.innerHTML = renderImport();
+    else if (state.view === 'analyzing') app.innerHTML = renderAnalyzing();
+    else app.innerHTML = renderResults();
+    renderSteps();
+    renderDrawer();
+    renderModal();
+  }
+
+  function renderSteps() {
+    const active = state.view === 'results' ? 3 : state.view === 'analyzing' ? 2 : 1;
+    $$('.step').forEach(el => {
+      const n = Number(el.dataset.step);
+      el.classList.toggle('active', n === active);
+      el.classList.toggle('done', n < active);
+    });
+  }
+
+  function renderImport() {
+    const files = state.files;
+    const demoCount = Math.min(5, files.length);
+    const estChars = files.reduce((s, f) => s + Math.round(f.size * 0.55), 0);
+    const calls = demoCount ? demoCount + Math.max(1, Math.ceil(demoCount / 3)) + 1 : 0;
+    const fileRows = files.length ? files.map(f => `
+      <div class="file-row">
+        <div class="file-ico">PDF</div>
+        <div class="file-meta">
+          <div class="file-name" title="${esc(f.name)}">${esc(f.name)}</div>
+          <div class="file-sub">${fmtSize(f.size)} · 仅显示清单，不解析正文${f.isSample ? ' · 示例' : ''}</div>
+        </div>
+        <span class="pill">仅清单</span>
+        <button type="button" class="btn small ghost" data-action="remove-file" data-file-id="${esc(f.id)}" aria-label="移除 ${esc(f.name)}">移除</button>
+      </div>`).join('') : '<div class="empty">还没有文献。拖入 PDF，或点「载入 5 篇示例文献」。</div>';
+
+    return `
+      <section class="import-hero">
+        <div class="hero-copy">
+          <div class="eyebrow">阶段五 · 交互原型</div>
+          <h1>把一批文献，变成可核查的选题线索</h1>
+          <p>导入 1–30 篇 PDF（原型演示建议 3–5 篇），体验「缺口 → 研究问题 → 题目建议」主流程。原型只显示文件清单，不解析正文，不调用真实 API；结果与原文页为演示数据。</p>
+        </div>
+        <div class="card hero-stat">
+          <div>
+            <div class="pill ${state.settings.configured ? 'ok' : 'warn'}"><span class="dot"></span>${state.settings.configured ? (state.settings.demo ? '演示配置已启用' : 'API 已配置') : '未配置 API'}</div>
+            <div class="big" style="margin-top:12px">${files.length} 篇</div>
+            <div class="micro">当前文件清单 · 原型演示覆盖 ${demoCount} 篇</div>
+          </div>
+          <div class="micro">正式版支持 1–30 篇、按页解析、PDF 原页证据定位；本原型用固定语料演示交互。</div>
+        </div>
+      </section>
+
+      <div class="import-grid">
+        <section class="card panel">
+          <h3>1. 导入文献</h3>
+          <div class="dropzone" id="dropzone" data-action="pick-files" role="button" tabindex="0" aria-label="选择 PDF 文件">
+            <input type="file" id="file-input" multiple accept=".pdf,application/pdf" hidden>
+            <div class="dz-icon">PDF</div>
+            <div>
+              <div class="dz-title">拖拽 PDF 到这里，或点击选择</div>
+              <div class="micro">1–30 篇 · 单文件 ≤20MB · 只显示清单，不解析正文</div>
+            </div>
+          </div>
+          <div class="demo-row">
+            <button type="button" class="btn ghost" data-action="load-samples">载入 5 篇示例文献</button>
+            <label class="check"><input type="checkbox" id="demo-fail" ${state.demoFailPaper ? 'checked' : ''}> 演示：模拟单篇抽取失败</label>
+            <label class="check"><input type="checkbox" id="demo-api" ${state.demoApiFail ? 'checked' : ''}> 演示：模拟 Stage 2 API 失败</label>
+          </div>
+          ${files.length > 0 && files.length < 3 ? '<div class="warn-box">原型演示建议至少 3 篇文献，才能展示跨文献缺口。可以继续载入，或使用示例文献。</div>' : ''}
+          ${files.length > 5 ? '<div class="info-box">原型演示结果只覆盖前 5 篇文献；正式版会处理整批。</div>' : ''}
+          <div class="file-list">${fileRows}</div>
+        </section>
+
+        <aside class="card side">
+          <h3>2. 开始分析</h3>
+          <div class="field">
+            <label for="topic">研究主题（可选）</label>
+            <input id="topic" maxlength="200" placeholder="例如：多模态推荐系统的冷启动" value="${esc(state.topic)}">
+          </div>
+          <div class="budget">
+            <div class="budget-row"><span>演示覆盖</span><b>${demoCount} 篇</b></div>
+            <div class="budget-row"><span>字符估算</span><b>约 ${estChars.toLocaleString()} 字符</b></div>
+            <div class="budget-row"><span>预计调用</span><b>${calls} 次</b></div>
+            <div class="budget-row"><span>数据边界</span><b>本地 · 不发送</b></div>
+          </div>
+          <button type="button" class="btn primary" style="width:100%;justify-content:center" data-action="start-analysis">开始分析</button>
+          <p class="micro" style="margin-top:10px">原型使用演示配置时不会发送任何请求；填写真实 Key 仅用于演示设置流程，本原型不会调用。</p>
+          <div class="hr"></div>
+          <div class="micro"><b>建议试用路径</b><br>载入示例 → 开始分析 → 看缺口 → 点证据 → 跳到题目 → 导出。全程约 2–3 分钟。</div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderAnalyzing() {
+    const a = state.analysis;
+    if (!a) return renderImport();
+    const total = a.plan.length;
+    const done = a.index;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const elapsed = ((a.elapsed || 0) / 1000).toFixed(1);
+    const coverageDone = a.demoCount - a.failed.size;
+    const statusTitle = a.status === 'cancelled' ? '分析已取消' : a.status === 'error' ? '分析中断' : a.status === 'done' ? '分析完成' : '正在分析';
+    const statusSub = a.status === 'cancelled'
+      ? '已保留解析文件与已完成阶段；可以继续，或返回导入。'
+      : a.status === 'error'
+        ? '请求失败；已保留已完成阶段，可重试或返回导入。'
+        : a.status === 'done'
+          ? '正在整理结果…'
+          : '原型正在模拟三阶段管线，不调用真实 API。';
+
+    const stageRows = [1, 2, 3].map(stage => {
+      const doneN = a.stageDone[stage] || 0;
+      const totalN = a.stageTotal[stage] || 0;
+      const active = a.current && a.current.stage === stage && a.status === 'running';
+      const complete = totalN > 0 && doneN >= totalN;
+      const cls = complete ? 'done' : active ? 'active' : '';
+      const width = totalN ? Math.round(doneN / totalN * 100) : 0;
+      const names = { 1: '逐篇抽取', 2: '跨文献综合', 3: '生成问题与题目' };
+      return `<div class="stage ${cls}">
+        <div class="num">${complete ? '✓' : stage}</div>
+        <div><h4>Stage ${stage} · ${names[stage]}</h4><p>${doneN}/${totalN} 次调用${active ? ' · 进行中' : ''}</p></div>
+        <div class="mini-bar"><i style="width:${width}%"></i></div>
+      </div>`;
+    }).join('');
+
+    const logHtml = a.log.length ? a.log.map(l => `<div class="${l.kind}">[${l.time}] ${esc(l.text)}</div>`).join('') : '<div>等待开始…</div>';
+
+    const actions = a.status === 'running'
+      ? `<button type="button" class="btn danger" data-action="cancel-analysis">取消分析</button>`
+      : a.status === 'cancelled'
+        ? `<button type="button" class="btn primary" data-action="resume-analysis">继续分析</button><button type="button" class="btn" data-action="back-import">返回导入</button>`
+        : a.status === 'error'
+          ? `<button type="button" class="btn primary" data-action="retry-analysis">重试失败阶段</button><button type="button" class="btn" data-action="back-import">返回导入</button>`
+          : `<button type="button" class="btn primary" data-action="view-results">查看结果</button>`;
+
+    const errorPanel = a.status === 'error' ? `<div class="error-panel"><b>E-18 · 上游服务暂时不可用</b><div class="micro" style="margin-top:6px">原型模拟 Stage 2 失败。正式版会保留已完成阶段，按指数退避重试，并在总 deadline 内停止。点「重试失败阶段」继续。</div></div>` : '';
+    const cancelPanel = a.status === 'cancelled' ? `<div class="warn-box"><b>已取消。</b> 已解析文件与已完成阶段保留；继续分析会从当前阶段接着跑，不会重复已完成调用。</div>` : '';
+
+    return `<div class="analyzing-wrap">
+      <section class="card">
+        <div class="analyze-head">
+          <div>
+            <div class="eyebrow">Stage 1 → 2 → 3</div>
+            <h1>${statusTitle}</h1>
+            <div class="muted" style="font-size:12px">${statusSub}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="pill">${state.settings.demo ? '演示配置' : 'API 配置'}</div>
+            <div class="micro" style="margin-top:8px">已用 <b data-elapsed>${elapsed}s</b> · 覆盖 ${coverageDone}/${a.demoCount} 篇</div>
+          </div>
+        </div>
+        <div style="padding:0 24px 24px">
+          <div class="progress-shell"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="micro" style="margin-top:8px">${done}/${total} 次调用 · ${pct}%</div>
+          <div class="stage-list">${stageRows}</div>
+          <div class="log" aria-live="polite">${logHtml}</div>
+          ${cancelPanel}
+          ${errorPanel}
+          <div class="analyze-actions">${actions}</div>
+        </div>
+      </section>
+    </div>`;
+  }
+
+  function renderResults() {
+    const r = state.results;
+    if (!r) return renderImport();
+    const v = r.verification;
+    const confCounts = { high: 0, medium: 0, low: 0 };
+    r.gaps.forEach(g => { confCounts[g.confidence] = (confCounts[g.confidence] || 0) + 1; });
+    const maxConf = Math.max(1, confCounts.high, confCounts.medium, confCounts.low);
+    const candidates = state.candidates.size;
+    const coverageNote = r.coverage.failed.length
+      ? `演示中 ${r.coverage.failed.join('、')} 抽取失败，结果按覆盖 ${r.coverage.processed}/${r.coverage.demo} 篇生成。`
+      : r.coverage.requested > r.coverage.demo
+        ? `本批 ${r.coverage.requested} 篇，原型结果只覆盖前 ${r.coverage.demo} 篇。`
+        : `本批 ${r.coverage.processed} 篇，全部纳入演示结果。`;
+
+    const tabDefs = [
+      ['papers', '文献画像', r.papers.length],
+      ['gaps', '缺口', r.gaps.length],
+      ['questions', '研究问题', r.questions.length],
+      ['topics', '题目建议', r.topics.length]
+    ];
+    const tabs = tabDefs.map(([key, label, count]) => `
+      <button type="button" class="tab ${state.activeTab === key ? 'active' : ''}" data-action="set-tab" data-tab="${key}">
+        ${label}<span class="count">${count}</span>
+      </button>`).join('');
+
+    let body = '';
+    if (state.activeTab === 'papers') body = renderPapers();
+    else if (state.activeTab === 'gaps') body = renderGaps();
+    else if (state.activeTab === 'questions') body = renderQuestions();
+    else body = renderTopics();
+
+    return `<section class="results">
+      <div class="card results-head">
+        <div>
+          <div class="eyebrow">阶段五 · 原型结果</div>
+          <h1>可核查的研究缺口与选题线索</h1>
+          <div class="muted" style="font-size:12px">${coverageNote} · 模型 ${esc(state.settings.model)} · ${r.analysis.calls} 次演示调用</div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn small" data-action="copy-summary">复制摘要</button>
+          <button type="button" class="btn small" data-action="export-md">导出 Markdown</button>
+          <button type="button" class="btn small" data-action="export-json">导出 JSON</button>
+          <button type="button" class="btn small primary" data-action="new-analysis">新建分析</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="card stat"><div class="k">文献</div><div class="v">${r.coverage.processed}</div><div class="s">覆盖 / 演示 ${r.coverage.demo}</div></div>
+        <div class="card stat"><div class="k">缺口</div><div class="v">${r.gaps.length}</div><div class="s">6 类中覆盖 ${new Set(r.gaps.map(g => g.type)).size} 类</div></div>
+        <div class="card stat"><div class="k">研究问题</div><div class="v">${r.questions.length}</div><div class="s">由缺口生成</div></div>
+        <div class="card stat"><div class="k">题目建议</div><div class="v">${r.topics.length}</div><div class="s">带可行性提示</div></div>
+        <div class="card stat"><div class="k">定位率</div><div class="v">${v.rate}%</div><div class="s">${v.located}/${v.total} 条可定位</div></div>
+        <div class="card stat"><div class="k">候选题目</div><div class="v">${candidates}</div><div class="s">本地状态</div></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="card summary-card">
+          <h3>置信度分布</h3>
+          ${['high', 'medium', 'low'].map(k => `
+            <div class="dist-row">
+              <span>${confLabel(k)}</span>
+              <div class="dist-bar"><i style="width:${Math.round((confCounts[k] || 0) / maxConf * 100)}%;background:${k === 'high' ? '#10b981' : k === 'medium' ? '#f59e0b' : '#94a3b8'}"></i></div>
+              <b>${confCounts[k] || 0}</b>
+            </div>`).join('')}
+          <div class="micro" style="margin-top:10px">高置信 = ≥2 篇直接证据且一致；中 = 1 篇直接 + 跨论文模式；低 = 单一缺席或推断。</div>
+        </div>
+        <div class="card summary-card">
+          <h3>证据定位</h3>
+          <div class="verify-line"><span>可定位 / 总证据</span><b>${v.located} / ${v.total}</b></div>
+          <div class="verify-bar"><i style="width:${v.rate}%"></i></div>
+          <div class="micro">未定位 ${v.notFound} · 过短 ${v.tooShort} · 未发送 ${v.notSent}。定位 ≠ 支持结论，请人工核对。</div>
+          ${v.total - v.located > 0 ? `<button type="button" class="btn small" style="margin-top:10px" data-action="show-unlocated">查看未定位证据</button>` : '<div class="pill ok" style="margin-top:10px"><span class="dot"></span>全部证据可在演示页定位</div>'}
+        </div>
+      </div>
+
+      <div class="result-tabs" role="tablist">${tabs}</div>
+      ${renderFilterBar()}
+      ${body}
+    </section>`;
+  }
+
+  function renderFilterBar() {
+    if (!state.results) return '';
+    const isGaps = state.activeTab === 'gaps';
+    const total = isGaps ? state.results.gaps.length : state.activeTab === 'questions' ? state.results.questions.length : state.activeTab === 'topics' ? state.results.topics.length : state.results.papers.length;
+    const shown = isGaps ? filteredGaps().length : state.activeTab === 'questions' ? filteredQuestions().length : state.activeTab === 'topics' ? filteredTopics().length : total;
+    if (state.activeTab === 'papers') return `<div class="filter-bar"><span class="toolbar-note">文献画像共 ${total} 篇；点击证据可打开演示原文页。</span><span class="grow"></span><span class="toolbar-note">显示 ${shown} / ${total}</span></div>`;
+    return `<div class="filter-bar">
+      ${isGaps ? `<label>类型<select data-filter="type">
+        <option value="all" ${state.filters.type === 'all' ? 'selected' : ''}>全部</option>
+        ${Object.entries(TYPE_LABEL).map(([k, v]) => `<option value="${k}" ${state.filters.type === k ? 'selected' : ''}>${v}</option>`).join('')}
+      </select></label>` : ''}
+      <label>置信度<select data-filter="confidence">
+        <option value="all" ${state.filters.confidence === 'all' ? 'selected' : ''}>全部</option>
+        <option value="high" ${state.filters.confidence === 'high' ? 'selected' : ''}>高</option>
+        <option value="medium" ${state.filters.confidence === 'medium' ? 'selected' : ''}>中</option>
+        <option value="low" ${state.filters.confidence === 'low' ? 'selected' : ''}>低</option>
+      </select></label>
+      <label>排序<select data-filter="sort">
+        <option value="confidence" ${state.filters.sort === 'confidence' ? 'selected' : ''}>置信度</option>
+        <option value="evidence" ${state.filters.sort === 'evidence' ? 'selected' : ''}>证据数</option>
+        ${isGaps ? `<option value="type" ${state.filters.sort === 'type' ? 'selected' : ''}>类型</option>` : ''}
+      </select></label>
+      <label class="check"><input type="checkbox" data-filter="unlocated" ${state.filters.unlocated ? 'checked' : ''}> 仅看未定位</label>
+      <span class="grow"></span>
+      <span class="toolbar-note">显示 ${shown} / ${total}</span>
+      <button type="button" class="btn small ghost" data-action="reset-filters">重置筛选</button>
+    </div>`;
+  }
+
+  function renderPapers() {
+    const papers = state.results.papers;
+    if (!papers.length) return emptyState('没有可展示的文献', '演示中所有文献都抽取失败。可以返回导入并重试。', 'back-import', '返回导入');
+    return `<div class="result-list">${papers.map(p => {
+      const fields = [
+        ['research_problem', '研究问题'],
+        ['method', '方法'],
+        ['data', '数据'],
+        ['findings', '主要发现'],
+        ['limitations', '局限']
+      ];
+      const rows = fields.map(([key, label]) => {
+        const f = p.profile[key] || { value: '未提及', basis: 'not_mentioned', evidence: [] };
+        const val = Array.isArray(f.value) ? `<ul>${f.value.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : esc(f.value);
+        const ev = (f.evidence || []).length ? `<div class="evidence-row"><span class="ev-label">证据</span>${f.evidence.map(evidenceChip).join('')}</div>` : '';
+        return `<div class="profile-field"><div class="flabel">${label} ${basisBadge(f.basis)}</div><div class="fvalue">${val}${ev}</div></div>`;
+      }).join('');
+      return `<article class="result-card" data-id="${p.id}">
+        <div class="card-top">
+          <div><h3 class="card-title">${esc(p.title)}</h3><div class="card-sub">${esc(p.id)} · ${esc(p.file)} · ${p.pageCount} 页${p.wasTruncated ? ' · 已截断' : ''}</div></div>
+          <div class="badges"><span class="badge scope">演示画像</span></div>
+        </div>
+        <div class="profile-grid">${rows}</div>
+      </article>`;
+    }).join('')}</div>`;
+  }
+
+  function renderGaps() {
+    const gaps = filteredGaps();
+    if (!gaps.length) return emptyState('没有符合筛选的缺口', '可以清除筛选，或返回导入调整文献。', 'reset-filters', '清除筛选');
+    return `<div class="result-list">${gaps.map(g => {
+      const qs = relatedQuestions(g.id);
+      const ts = relatedTopicsForGap(g.id);
+      return `<article class="result-card" data-id="${g.id}">
+        <div class="card-top">
+          <div>
+            <h3 class="card-title">${esc(g.statement)}</h3>
+            <div class="card-sub">${esc(g.id)} · ${typeLabel(g.type)} · ${g.scope === 'authors_stated' ? '作者自述' : '本批 ' + g.corpus_size + ' 篇中未见'}</div>
+          </div>
+          <div class="badges">
+            <span class="badge ${g.confidence}">${confLabel(g.confidence)}</span>
+            <span class="badge type">${typeLabel(g.type)}</span>
+          </div>
+        </div>
+        <div class="card-body"><strong>为何是缺口：</strong>${esc(g.why_gap)}</div>
+        <div class="evidence-row"><span class="ev-label">证据</span>${g.evidence.map(evidenceChip).join('')}</div>
+        <div class="meta-line">置信理由：${esc(g.confidence_reason)}</div>
+        <div class="card-footer">
+          <div class="links">
+            <button type="button" class="link-btn" data-action="goto" data-tab="questions" data-focus="${qs[0] ? qs[0].id : ''}" ${qs.length ? '' : 'disabled'}>相关研究问题 ${qs.length}</button>
+            <button type="button" class="link-btn" data-action="goto" data-tab="topics" data-focus="${ts[0] ? ts[0].id : ''}" ${ts.length ? '' : 'disabled'}>相关题目 ${ts.length}</button>
+          </div>
+          <span class="relation">${qs.length ? '可下钻到问题' : '尚未生成问题'}</span>
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+  }
+
+  function renderQuestions() {
+    const questions = filteredQuestions();
+    if (!questions.length) return emptyState('没有符合筛选的研究问题', '可以清除筛选，或返回导入调整文献。', 'reset-filters', '清除筛选');
+    return `<div class="result-list">${questions.map(q => {
+      const ts = relatedTopicsForQuestion(q.id);
+      return `<article class="result-card" data-id="${q.id}">
+        <div class="card-top">
+          <div>
+            <h3 class="card-title">${esc(q.question)}</h3>
+            <div class="card-sub">${esc(q.id)} · 关联缺口 ${q.gap_ids.join('、')}</div>
+          </div>
+          <div class="badges"><span class="badge ${q.confidence}">${confLabel(q.confidence)}</span></div>
+        </div>
+        <div class="card-body"><strong>可检验假设：</strong>${esc(q.hypothesis || '未提及')}</div>
+        <div class="evidence-row"><span class="ev-label">证据</span>${q.evidence.map(evidenceChip).join('')}</div>
+        <div class="meta-line">置信理由：${esc(q.confidence_reason)}</div>
+        <div class="card-footer">
+          <div class="links">
+            <button type="button" class="link-btn" data-action="goto" data-tab="gaps" data-focus="${q.gap_ids[0]}">对应缺口 ${q.gap_ids.join('、')}</button>
+            <button type="button" class="link-btn" data-action="goto" data-tab="topics" data-focus="${ts[0] ? ts[0].id : ''}" ${ts.length ? '' : 'disabled'}>衍生题目 ${ts.length}</button>
+          </div>
+          <span class="relation">问题 → 缺口 / 题目</span>
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+  }
+
+  function renderTopics() {
+    const topics = filteredTopics();
+    if (!topics.length) return emptyState('没有符合筛选的题目建议', '可以清除筛选，或返回导入调整文献。', 'reset-filters', '清除筛选');
+    return `<div class="result-list">${topics.map(t => {
+      const picked = state.candidates.has(t.id);
+      return `<article class="result-card" data-id="${t.id}">
+        <div class="card-top">
+          <div>
+            <h3 class="card-title">${esc(t.title)}</h3>
+            <div class="card-sub">${esc(t.id)} · 关联问题 ${t.question_ids.join('、')}</div>
+          </div>
+          <div class="badges">
+            <span class="badge ${t.confidence}">${confLabel(t.confidence)}</span>
+            <button type="button" class="btn small ${picked ? 'primary' : ''}" data-action="toggle-candidate" data-id="${t.id}">${picked ? '已加入候选' : '加入候选'}</button>
+          </div>
+        </div>
+        <div class="card-body"><strong>理由：</strong>${esc(t.rationale)}</div>
+        <div class="card-body"><strong>创新点：</strong>${esc(t.innovation)}</div>
+        <div class="profile-grid">
+          <div class="profile-field"><div class="flabel">数据可行性</div><div class="fvalue">${esc(t.feasibility.data)}</div></div>
+          <div class="profile-field"><div class="flabel">方法可行性</div><div class="fvalue">${esc(t.feasibility.method)}</div></div>
+        </div>
+        <div class="card-body"><strong>风险：</strong>${esc(t.risks)}</div>
+        <div class="evidence-row"><span class="ev-label">证据</span>${t.evidence.map(evidenceChip).join('')}</div>
+        <div class="meta-line">置信理由：${esc(t.confidence_reason)}</div>
+        <div class="card-footer">
+          <div class="links">
+            <button type="button" class="link-btn" data-action="goto" data-tab="questions" data-focus="${t.question_ids[0]}">对应研究问题 ${t.question_ids.join('、')}</button>
+          </div>
+          <span class="relation">${picked ? '已加入候选，导出会保留' : '可加入候选题目'}</span>
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+  }
+
+  function emptyState(title, text, action, label) {
+    return `<div class="empty-state"><h3>${esc(title)}</h3><p>${esc(text)}</p><button type="button" class="btn" data-action="${action}">${esc(label)}</button></div>`;
+  }
+
+  // ---------- drawer ----------
+  function openEvidence(eid) {
+    state.drawerEid = eid;
+    state.drawerPage = null;
+    renderDrawer();
+  }
+  function closeDrawer() {
+    state.drawerEid = null;
+    state.drawerPage = null;
+    renderDrawer();
+  }
+  function renderDrawer() {
+    const root = $('#drawer-root');
+    if (!root) return;
+    if (!state.drawerEid || !state.results) {
+      root.className = 'drawer-root';
+      root.innerHTML = '';
+      return;
+    }
+    const ev = state.results.evidenceMap[state.drawerEid];
+    if (!ev) { closeDrawer(); return; }
+    const paper = paperById(ev.paperId);
+    if (!paper) { closeDrawer(); return; }
+    const meta = statusMeta(statusOf(ev));
+    const page = state.drawerPage || ev.page;
+    const pageObj = paper.pages.find(p => p.page === page);
+    const pageEndObj = ev.pageEnd ? paper.pages.find(p => p.page === ev.pageEnd) : null;
+    const pagesToShow = pageEndObj && ev.pageEnd !== page ? [pageObj, pageEndObj].filter(Boolean) : [pageObj].filter(Boolean);
+    const pageHtml = pagesToShow.map(p => {
+      const idx = p.text.indexOf(ev.quote);
+      let textHtml;
+      if (idx >= 0) {
+        textHtml = esc(p.text.slice(0, idx)) + '<mark>' + esc(p.text.slice(idx, idx + ev.quote.length)) + '</mark>' + esc(p.text.slice(idx + ev.quote.length));
+      } else {
+        textHtml = esc(p.text);
+      }
+      return `<div class="page-block"><div class="page-label">第 ${p.page} 页</div><p>${textHtml}</p></div>`;
+    }).join('');
+    const notFoundNote = !isLocated(ev) ? `<div class="warn-box"><b>${meta.label}。</b> 原型演示页中未匹配到该引文；正式版会标红并要求人工核对，不会隐藏。</div>` : '';
+    const prevPage = paper.pages.find(p => p.page === page - 1);
+    const nextPage = paper.pages.find(p => p.page === page + 1);
+    root.className = 'drawer-root open';
+    root.innerHTML = `
+      <div class="drawer-backdrop" data-action="close-drawer"></div>
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="证据查看器">
+        <div class="drawer-head">
+          <div>
+            <h3>${esc(paper.title)}</h3>
+            <div class="card-sub">${esc(paper.id)} · ${esc(paper.file)} · 第 ${page}${ev.pageEnd && ev.pageEnd !== page ? '–' + ev.pageEnd : ''} / ${paper.pageCount} 页</div>
+          </div>
+          <div class="badges">
+            <span class="badge ${meta.cls}">${meta.label}</span>
+            <button type="button" class="modal-close" data-action="close-drawer" aria-label="关闭">×</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <div class="quote-box"><b>证据引文</b>${esc(ev.quote)}</div>
+          ${notFoundNote}
+          <div class="paper-sheet">${pageHtml}</div>
+          <div class="drawer-note">原型示意：页面文本为演示数据；正式版会用 canvas 渲染 PDF 原页，并在文本面板高亮引文。定位 ≠ 支持结论，请结合上下文判断。</div>
+        </div>
+        <div class="drawer-foot">
+          <div class="links">
+            <button type="button" class="btn small" data-action="drawer-page" data-page="${page - 1}" ${prevPage ? '' : 'disabled'}>上一页</button>
+            <button type="button" class="btn small" data-action="drawer-page" data-page="${page + 1}" ${nextPage ? '' : 'disabled'}>下一页</button>
+          </div>
+          <button type="button" class="btn small" data-action="close-drawer">关闭</button>
+        </div>
+      </aside>`;
+  }
+
+  // ---------- modal ----------
+  function openModal(type) {
+    state.modal = { type };
+    renderModal();
+  }
+  function closeModal() {
+    state.modal = null;
+    renderModal();
+  }
+  function renderModal() {
+    const root = $('#modal-root');
+    if (!root) return;
+    if (!state.modal) {
+      root.className = 'modal-root';
+      root.innerHTML = '';
+      return;
+    }
+    const type = state.modal.type;
+    let body = '';
+    let actions = '';
+    let title = '';
+
+    if (type === 'settings') {
+      title = '设置';
+      body = `<div class="settings-grid">
+        <div class="field"><label for="set-base-url">API 地址</label><input id="set-base-url" value="${esc(state.settings.baseUrl)}" placeholder="https://api.deepseek.com"></div>
+        <div class="field"><label for="set-model">模型</label><input id="set-model" value="${esc(state.settings.model)}" placeholder="deepseek-chat"></div>
+        <div class="field"><label for="set-key">API Key（仅本次会话内存，不写入 localStorage）</label><input id="set-key" type="password" placeholder="原型不调用 API；可点下方使用演示配置"></div>
+        <div id="test-result" class="test-result">原型不会发送真实请求；「测试连接」仅模拟成功/失败。</div>
+      </div>`;
+      actions = `<button type="button" class="btn" data-action="test-connection">测试连接</button>
+        <button type="button" class="btn" data-action="use-demo-config">使用演示配置</button>
+        <button type="button" class="btn primary" data-action="save-settings">保存</button>
+        <button type="button" class="btn danger" data-action="confirm-clear">清除数据</button>`;
+    } else if (type === 'notes') {
+      title = '原型说明';
+      body = `<p><b>这是交互原型，不是最终 MVP。</b>用于检验流程、文案与证据回溯体验。</p>
+        <ul class="proto-list">
+          <li><b>真实可用：</b>文件选择与清单、页面导航、筛选、证据抽屉、三层跳转、候选题目、复制摘要、Markdown/JSON 导出。</li>
+          <li><b>模拟：</b>PDF 解析、三阶段分析、API 请求、原文页、结果数据。原型不解析正文、不调用任何 API。</li>
+          <li><b>数据边界：</b>文件只在浏览器内存中列清单；不会上传。设置中的 Key 不写入 localStorage。</li>
+          <li><b>与正式版差异：</b>正式版会按页解析、调用 DeepSeek、canvas 渲染 PDF 原页、真实定位引文；白皮书中的错误码与验收标准由 MVP 实现。</li>
+        </ul>
+        <div class="info-box">试用建议：载入 5 篇示例文献 → 开始分析 → 打开缺口证据 → 从缺口跳到题目 → 导出。重点观察你是否能理解「可定位 ≠ 支持结论」。</div>`;
+      actions = `<button type="button" class="btn danger" data-action="reset-prototype">重置原型</button><button type="button" class="btn primary" data-action="close-modal">知道了</button>`;
+    } else if (type === 'demo-config') {
+      title = '使用演示配置继续';
+      body = `<p>正式版需要配置 DeepSeek API Key。本原型不调用真实 API，使用演示配置即可完整体验流程，不会发送任何请求。</p>
+        <div class="info-box">演示配置只影响设置状态与结果页文案；不会写入任何 Key。</div>`;
+      actions = `<button type="button" class="btn" data-action="open-settings-from-modal">去设置</button><button type="button" class="btn primary" data-action="start-with-demo">使用演示配置并开始</button>`;
+    } else if (type === 'confirm-clear') {
+      title = '清除本地数据？';
+      body = `<p>将清除文件清单、分析结果、候选题目与本地设置。此操作不可撤销。</p>`;
+      actions = `<button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="do-clear">确认清除</button>`;
+    } else if (type === 'confirm-new') {
+      title = '新建分析？';
+      body = `<p>将清空当前结果并返回导入页，文件清单会保留。</p>`;
+      actions = `<button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn primary" data-action="do-new-analysis">确认新建</button>`;
+    } else if (type === 'export-warn') {
+      title = '仍有未定位证据';
+      const v = state.results ? state.results.verification : { total: 0, located: 0 };
+      body = `<p>共 <b>${v.total - v.located}</b> 条证据未能在演示原文页定位。仍要导出全部，还是仅导出已定位证据？</p>
+        <div class="info-box">未定位不代表一定错误，但不应直接引用。正式版会在报告中保留未定位标记。</div>`;
+      actions = `<button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn" data-action="export-located">仅导出已定位证据</button><button type="button" class="btn primary" data-action="export-all">仍导出全部</button>`;
+    } else {
+      title = '提示';
+      body = '<p>未知操作。</p>';
+      actions = `<button type="button" class="btn" data-action="close-modal">关闭</button>`;
+    }
+
+    root.className = 'modal-root open';
+    root.innerHTML = `
+      <div class="modal-backdrop" data-action="close-modal"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="modal-head"><h3>${esc(title)}</h3><button type="button" class="modal-close" data-action="close-modal" aria-label="关闭">×</button></div>
+        <div class="modal-body">${body}</div>
+        <div class="modal-actions">${actions}</div>
+      </div>`;
+  }
+
+  // ---------- export ----------
+  function openExport(format) {
+    if (!state.results) return;
+    state.pendingExportFormat = format;
+    if (state.results.verification.total - state.results.verification.located > 0) {
+      openModal('export-warn');
+    } else {
+      doExport(format, false);
+    }
+  }
+
+  function doExport(format, onlyLocated) {
+    if (!state.results) return;
+    const data = buildExportData(onlyLocated);
+    const ts = timestamp();
+    const base = 'gapminer_' + ts + '_' + (state.results.run_id || 'demo').slice(-6);
+    if (format === 'json') {
+      downloadFile(base + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+    } else {
+      downloadFile(base + '.md', buildMarkdown(data, onlyLocated), 'text/markdown;charset=utf-8');
+    }
+    closeModal();
+    toast('已导出 ' + base + (format === 'json' ? '.json' : '.md'), 'ok');
+  }
+
+  function buildExportData(onlyLocated) {
+    const r = clone({
+      papers: state.results.papers,
+      gaps: state.results.gaps,
+      questions: state.results.questions,
+      topics: state.results.topics,
+      verification: state.results.verification,
+      coverage: state.results.coverage,
+      run_id: state.results.run_id,
+      generated_at: state.results.generated_at
+    });
+    if (onlyLocated) {
+      const keep = ev => ev.status === 'located' || ev.status === 'located_cross_page';
+      r.papers.forEach(p => Object.keys(p.profile).forEach(k => {
+        const f = p.profile[k];
+        if (f && Array.isArray(f.evidence)) f.evidence = f.evidence.filter(keep);
+      }));
+      r.gaps.forEach(g => { g.evidence = g.evidence.filter(keep); });
+      r.questions.forEach(q => { q.evidence = q.evidence.filter(keep); });
+      r.topics.forEach(t => { t.evidence = t.evidence.filter(keep); });
+      r.export_note = '仅导出已定位证据；未定位证据已从证据数组中移除。';
+    }
+    return {
+      schema_version: '2.0',
+      app_version: 'prototype-0.1',
+      prompt_version: 'p1-prototype',
+      run_id: r.run_id,
+      generated_at: new Date().toISOString(),
+      model: state.settings.model,
+      base_url_origin: state.settings.baseUrl,
+      analysis_mode: 'prototype-demo',
+      coverage: r.coverage,
+      verification: r.verification,
+      candidates: Array.from(state.candidates),
+      papers: r.papers,
+      gaps: r.gaps,
+      questions: r.questions,
+      topics: r.topics,
+      export_note: r.export_note || '原型演示数据；正式版由 DeepSeek 生成并经证据定位校验。'
+    };
+  }
+
+  function buildMarkdown(data, onlyLocated) {
+    const lines = [];
+    lines.push('# 研隙 GapMiner 分析报告（交互原型）');
+    lines.push('');
+    lines.push('- 生成时间：' + new Date().toLocaleString('zh-CN'));
+    lines.push('- 运行 ID：' + data.run_id);
+    lines.push('- 模型：' + data.model);
+    lines.push('- 覆盖：' + data.coverage.processed + ' / ' + data.coverage.demo + ' 篇（原型演示）');
+    lines.push('- 证据定位：' + data.verification.located + ' / ' + data.verification.total + '（' + data.verification.rate + '%）');
+    if (onlyLocated) lines.push('- 导出范围：仅已定位证据');
+    lines.push('');
+    lines.push('## 文献画像');
+    data.papers.forEach(p => {
+      lines.push('');
+      lines.push('### ' + p.id + ' ' + p.title);
+      lines.push('- 文件：' + p.file);
+      lines.push('- 研究问题：' + fieldText(p.profile.research_problem) + '（' + basisText(p.profile.research_problem.basis) + '）');
+      lines.push('- 方法：' + fieldText(p.profile.method) + '（' + basisText(p.profile.method.basis) + '）');
+      lines.push('- 数据：' + fieldText(p.profile.data) + '（' + basisText(p.profile.data.basis) + '）');
+      lines.push('- 主要发现：' + fieldText(p.profile.findings) + '（' + basisText(p.profile.findings.basis) + '）');
+      lines.push('- 局限：' + fieldText(p.profile.limitations) + '（' + basisText(p.profile.limitations.basis) + '）');
+    });
+    lines.push('');
+    lines.push('## 缺口');
+    data.gaps.forEach(g => {
+      lines.push('');
+      lines.push('### ' + g.id + ' ' + g.statement);
+      lines.push('- 类型：' + typeLabel(g.type));
+      lines.push('- 置信度：' + confLabel(g.confidence) + '（' + g.confidence_reason + '）');
+      lines.push('- 范围：' + (g.scope === 'authors_stated' ? '作者自述' : '本批 ' + g.corpus_size + ' 篇中未见'));
+      lines.push('- 为何是缺口：' + g.why_gap);
+      lines.push('- 证据：');
+      g.evidence.forEach(ev => lines.push('  - ' + ev.paperId + ' 第 ' + ev.page + ' 页：' + ev.quote + '（' + statusMeta(statusOf(ev)).label + '）'));
+    });
+    lines.push('');
+    lines.push('## 研究问题');
+    data.questions.forEach(q => {
+      lines.push('');
+      lines.push('### ' + q.id + ' ' + q.question);
+      lines.push('- 关联缺口：' + q.gap_ids.join('、'));
+      lines.push('- 假设：' + (q.hypothesis || '未提及'));
+      lines.push('- 置信度：' + confLabel(q.confidence) + '（' + q.confidence_reason + '）');
+      q.evidence.forEach(ev => lines.push('- 证据：' + ev.paperId + ' 第 ' + ev.page + ' 页：' + ev.quote + '（' + statusMeta(statusOf(ev)).label + '）'));
+    });
+    lines.push('');
+    lines.push('## 题目建议');
+    data.topics.forEach(t => {
+      lines.push('');
+      lines.push('### ' + t.id + ' ' + t.title);
+      lines.push('- 关联问题：' + t.question_ids.join('、'));
+      lines.push('- 理由：' + t.rationale);
+      lines.push('- 创新点：' + t.innovation);
+      lines.push('- 数据可行性：' + t.feasibility.data);
+      lines.push('- 方法可行性：' + t.feasibility.method);
+      lines.push('- 风险：' + t.risks);
+      lines.push('- 置信度：' + confLabel(t.confidence) + '（' + t.confidence_reason + '）');
+      t.evidence.forEach(ev => lines.push('- 证据：' + ev.paperId + ' 第 ' + ev.page + ' 页：' + ev.quote + '（' + statusMeta(statusOf(ev)).label + '）'));
+    });
+    if (data.candidates && data.candidates.length) {
+      lines.push('');
+      lines.push('## 候选题目');
+      data.candidates.forEach(id => {
+        const t = data.topics.find(x => x.id === id);
+        if (t) lines.push('- ' + t.id + ' ' + t.title);
+      });
+    }
+    lines.push('');
+    lines.push('> 免责声明：本报告为交互原型演示数据，不是真实文献分析结果。正式版中 AI 生成内容需人工核对；未定位引文不得直接引用。');
+    return lines.join('\n');
+  }
+
+  function fieldText(f) {
+    if (!f) return '未提及';
+    if (Array.isArray(f.value)) return f.value.join('；');
+    return f.value;
+  }
+  function basisText(b) {
+    return b === 'quote' ? '原文' : b === 'inference' ? '推断' : '未提及';
+  }
+  function timestamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function copySummary() {
+    if (!state.results) return;
+    const r = state.results;
+    const v = r.verification;
+    const lines = [
+      '研隙 GapMiner 原型摘要',
+      '覆盖：' + r.coverage.processed + '/' + r.coverage.demo + ' 篇',
+      '缺口：' + r.gaps.length + ' · 问题：' + r.questions.length + ' · 题目：' + r.topics.length,
+      '证据定位：' + v.located + '/' + v.total + '（' + v.rate + '%）',
+      '',
+      '高置信缺口：',
+      ...r.gaps.filter(g => g.confidence === 'high').slice(0, 3).map(g => '- ' + g.id + ' ' + g.statement),
+      '',
+      '候选题目：' + (state.candidates.size ? Array.from(state.candidates).join('、') : '无')
+    ];
+    const text = lines.join('\n');
+    const done = () => toast('摘要已复制', 'ok');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      done();
+    } catch (e) {
+      toast('复制失败；请手动选择文本', 'err');
+    }
+  }
+
+  // ---------- actions ----------
+  function gotoItem(tab, focus) {
+    state.activeTab = tab;
+    state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+    render();
+    if (!focus) return;
+    requestAnimationFrame(() => {
+      const el = document.querySelector('[data-id="' + focus + '"]');
+      if (el) {
+        el.classList.add('flash');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => el.classList.remove('flash'), 1700);
+      }
+    });
+  }
+
+  function resetFilters() {
+    state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+    render();
+  }
+
+  function toggleCandidate(id) {
+    if (state.candidates.has(id)) state.candidates.delete(id);
+    else state.candidates.add(id);
+    render();
+    toast(state.candidates.has(id) ? '已加入候选题目' : '已移出候选', 'ok');
+  }
+
+  function newAnalysis() {
+    if (state.results) openModal('confirm-new');
+    else { state.view = 'import'; render(); }
+  }
+
+  function doNewAnalysis() {
+    closeModal();
+    clearTimers();
+    state.analysis = null;
+    state.results = null;
+    state.activeTab = 'gaps';
+    state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+    state.view = 'import';
+    render();
+    toast('已新建分析；文件清单保留', '');
+  }
+
+  function resetAll() {
+    clearTimers();
+    state.files = [];
+    state.topic = '';
+    state.settings = { baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', configured: false, demo: false };
+    state.demoFailPaper = false;
+    state.demoApiFail = false;
+    state.analysis = null;
+    state.results = null;
+    state.activeTab = 'gaps';
+    state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+    state.candidates = new Set();
+    state.drawerEid = null;
+    state.drawerPage = null;
+    state.view = 'import';
+    try { localStorage.removeItem('gapminer.prototype.settings'); } catch (e) {}
+    closeModal();
+    render();
+    toast('原型已重置', '');
+  }
+
+  function testConnection() {
+    const baseUrl = ($('#set-base-url') || {}).value;
+    const model = ($('#set-model') || {}).value;
+    const key = ($('#set-key') || {}).value;
+    const out = $('#test-result');
+    if (!out) return;
+    if (!baseUrl || !/^https?:\/\//.test(baseUrl.trim())) { out.className = 'test-result err'; out.textContent = 'API 地址需以 http:// 或 https:// 开头。'; return; }
+    if (!model || !model.trim()) { out.className = 'test-result err'; out.textContent = '请填写模型名。'; return; }
+    if (!key || key.trim().length < 6) { out.className = 'test-result err'; out.textContent = '请填写至少 6 个字符的 Key，或使用演示配置。'; return; }
+    out.className = 'test-result';
+    out.textContent = '模拟测试中…（原型不会发送请求）';
+    setTimeout(() => {
+      out.className = 'test-result ok';
+      out.textContent = '连接成功（模拟）：HTTP 200 · 860ms · 模型 ' + model.trim() + '。保存后即可开始分析。';
+      state.settings.configured = true;
+      state.settings.demo = false;
+    }, 800);
+  }
+
+  function saveSettingsFromModal() {
+    const baseUrl = ($('#set-base-url') || {}).value;
+    const model = ($('#set-model') || {}).value;
+    const key = ($('#set-key') || {}).value;
+    if (!baseUrl || !/^https?:\/\//.test(baseUrl.trim())) { toast('API 地址需以 http:// 或 https:// 开头', 'err'); return; }
+    if (!model || !model.trim()) { toast('请填写模型名', 'err'); return; }
+    if (!state.settings.configured && (!key || key.trim().length < 6)) { toast('请填写 Key，或使用演示配置', 'err'); return; }
+    state.settings.baseUrl = baseUrl.trim();
+    state.settings.model = model.trim();
+    state.settings.configured = true;
+    state.settings.demo = false;
+    saveSettings();
+    closeModal();
+    toast('设置已保存（原型不发送请求）', 'ok');
+    if (state.pendingStart) { state.pendingStart = false; beginAnalysis(); }
+  }
+
+  function useDemoConfig(startAfter) {
+    state.settings.baseUrl = 'https://api.deepseek.com';
+    state.settings.model = 'deepseek-chat';
+    state.settings.configured = true;
+    state.settings.demo = true;
+    saveSettings();
+    closeModal();
+    toast('已启用演示配置；不会发送任何请求', 'ok');
+    if (startAfter) beginAnalysis();
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    switch (action) {
+      case 'pick-files': {
+        const input = $('#file-input');
+        if (input) input.click();
+        break;
+      }
+      case 'load-samples': loadSamples(); break;
+      case 'remove-file': removeFile(el.dataset.fileId); break;
+      case 'start-analysis': startAnalysis(); break;
+      case 'cancel-analysis': cancelAnalysis(); break;
+      case 'resume-analysis': resumeAnalysis(); break;
+      case 'retry-analysis': retryAnalysis(); break;
+      case 'back-import': backToImport(); break;
+      case 'view-results': state.view = 'results'; render(); break;
+      case 'open-settings': openModal('settings'); break;
+      case 'open-notes': openModal('notes'); break;
+      case 'close-modal': closeModal(); break;
+      case 'open-settings-from-modal': closeModal(); setTimeout(() => openModal('settings'), 0); break;
+      case 'start-with-demo': state.pendingStart = false; useDemoConfig(true); break;
+      case 'use-demo-config': useDemoConfig(false); break;
+      case 'save-settings': saveSettingsFromModal(); break;
+      case 'test-connection': testConnection(); break;
+      case 'confirm-clear': closeModal(); setTimeout(() => openModal('confirm-clear'), 0); break;
+      case 'do-clear': resetAll(); break;
+      case 'reset-prototype': resetAll(); break;
+      case 'new-analysis': newAnalysis(); break;
+      case 'do-new-analysis': doNewAnalysis(); break;
+      case 'set-tab':
+        state.activeTab = el.dataset.tab;
+        state.filters = { type: 'all', confidence: 'all', sort: 'confidence', unlocated: false };
+        render();
+        break;
+      case 'reset-filters': resetFilters(); break;
+      case 'show-unlocated':
+        state.filters.unlocated = true;
+        state.activeTab = 'gaps';
+        render();
+        toast('已筛选未定位证据所在的缺口', '');
+        break;
+      case 'open-evidence': openEvidence(el.dataset.eid); break;
+      case 'close-drawer': closeDrawer(); break;
+      case 'drawer-page': {
+        const page = Number(el.dataset.page);
+        if (!Number.isNaN(page)) { state.drawerPage = page; renderDrawer(); }
+        break;
+      }
+      case 'goto': gotoItem(el.dataset.tab, el.dataset.focus); break;
+      case 'toggle-candidate': toggleCandidate(el.dataset.id); break;
+      case 'copy-summary': copySummary(); break;
+      case 'export-md': openExport('md'); break;
+      case 'export-json': openExport('json'); break;
+      case 'export-all': doExport(state.pendingExportFormat || 'md', false); break;
+      case 'export-located': doExport(state.pendingExportFormat || 'md', true); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'file-input') {
+      addFiles(t.files);
+      t.value = '';
+      return;
+    }
+    if (t.id === 'demo-fail') { state.demoFailPaper = t.checked; return; }
+    if (t.id === 'demo-api') { state.demoApiFail = t.checked; return; }
+    if (t.dataset && t.dataset.filter) {
+      const key = t.dataset.filter;
+      state.filters[key] = t.type === 'checkbox' ? t.checked : t.value;
+      if (state.activeTab === 'papers' && key !== 'unlocated') state.activeTab = 'gaps';
+      render();
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'topic') state.topic = e.target.value;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.modal) closeModal();
+      else if (state.drawerEid) closeDrawer();
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'dropzone') {
+      e.preventDefault();
+      const input = $('#file-input');
+      if (input) input.click();
+    }
+  });
+
+  document.addEventListener('dragover', (e) => {
+    if (e.target.closest('#dropzone')) { e.preventDefault(); e.target.closest('#dropzone').classList.add('dragover'); }
+  });
+  document.addEventListener('dragleave', (e) => {
+    if (e.target.closest('#dropzone')) e.target.closest('#dropzone').classList.remove('dragover');
+  });
+  document.addEventListener('drop', (e) => {
+    const dz = e.target.closest('#dropzone');
+    if (!dz) return;
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    addFiles(e.dataTransfer.files);
+  });
+
+  // debug hook for internal test only
+  window.__gapminer = {
+    get state() { return state; },
+    goResults: () => { state.view = 'results'; render(); }
+  };
+
+  loadSettings();
+  render();
+})();
+</script>
+</body>
+</html>
