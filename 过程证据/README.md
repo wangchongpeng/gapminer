@@ -2,6 +2,7 @@
 
 > 项目：研隙 GapMiner（AI 缺口挖掘助手）
 > 日期：2026-11-29
+> GitHub：<https://github.com/wangchongpeng/gapminer>（首次提交 `c8b6796`）
 > 用途：课程评审 / 导师检查「依据什么做判断、改了什么、为什么改」。
 > 本目录是整理版证据；逐条追加的权威台账仍是项目根 `dialog.md`，版本记录是 `CHANGELOG.md`。
 
@@ -36,7 +37,15 @@
 | 三 竞品分析 | 完成（来源待用户核对 C-01~C-06） | `03-竞品分析报告.md` v0.2；来源 S1–S38 |
 | 四 PRD | 完成 v0.2（待用户评审） | `04-PRD.md` v0.2；`04-PRD-独立评审记录.md` |
 | 五 交互原型 | 内部走查通过；同学试用待用户组织 | `05-原型/`；`05-原型/试用记录.md` |
-| 六 MVP | 可运行 v0.1；Mock 主流程通过；真实 Stage1+repair；完整 DoD 未达 | `06-MVP/`；`06-MVP/测试报告.md`；`06-MVP/验收报告.md` |
+| 六 MVP | 可运行 v0.1；Mock 主流程通过；真实 Stage1+repair；完整 DoD 未达；已上传 GitHub | `06-MVP/`；`06-MVP/测试报告.md`；`06-MVP/验收报告.md` |
+
+## 3.1 GitHub 交付
+
+- 仓库：<https://github.com/wangchongpeng/gapminer>
+- 首次提交：`c8b6796`（50 个文件，15455 insertions）
+- 克隆验证：全新目录 clone 成功，50 个 tracked 文件，README 与六阶段目录齐全
+- 二次推送：台账/证据文档更新后再次推送；详见 `dialog.md` 与 `CHANGELOG.md`
+- 说明：任务书建议独立 `github-setup-test`；本次使用已有 `gapminer` 做真实推送/克隆验证，未创建或删除测试仓库
 
 ## 4. 重要限制（请评审注意）
 
@@ -52,7 +61,7 @@
 - 用户提示词逐字记录；不包含 API Key。
 - Agent 内容只保留结论/摘要，不包含内部 JSONL 转录或完整对话流。
 - 未收录任何未发表论文正文；测试使用公开 arXiv PDF 或合成文本。
-- 快照时间为 2026-11-29 16:12（上传前刷新）；此后如继续追加 `dialog.md` / `CHANGELOG.md`，以项目根实时文件为准。
+- 快照时间为 2026-11-29 16:46（上传后刷新）；此后如继续追加 `dialog.md` / `CHANGELOG.md`，以项目根实时文件为准。
 - API Key 扫描：`06-MVP/` 内真实 Key 出现 0 次；本目录不含 Key。
 - 上传副本脱敏：本机绝对路径替换为 `<project-root>`；测试报告中的 `sk-` 字样改为「密钥前缀」。
 

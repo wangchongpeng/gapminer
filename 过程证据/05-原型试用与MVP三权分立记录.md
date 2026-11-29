@@ -81,3 +81,12 @@
 1. 若课程只要求「可运行 MVP + 过程证据」：当前交付可演示完整路线（Mock）+ 真实 Stage 1；仍需按 `06-MVP/验收报告.md` 补测后再最终验收。
 2. 若课程严格要求三权分立：需在独立 agent 可运行的环境中重新执行 Dev → Test → Accept；当前环境的安全策略会中止同类 agent。
 3. 同学试用与目标用户反馈是阶段五/六的硬性材料，必须由用户组织，不能由 AI 代替或补写。
+
+## 4. GitHub 交付与验证
+
+- 仓库：<https://github.com/wangchongpeng/gapminer>
+- 认证：SSH ed25519；`ssh -T git@github.com` 返回 `Hi wangchongpeng! You've successfully authenticated`
+- 首次推送：`c8b6796`（50 files，15455 insertions）；远端 main SHA 与本地一致
+- 克隆验证：全新目录 clone 成功；50 个 tracked 文件；README 与六阶段目录齐全
+- 二次推送：台账/过程证据更新后再次推送（见 `dialog.md` / `CHANGELOG.md`）
+- 偏差：任务书建议独立 `github-setup-test` 测试仓库；本次直接用已有 `gapminer` 做真实推送/克隆验证，未创建/删除测试仓库；`gh` 未安装，但 SSH 已满足认证要求
