@@ -11,7 +11,7 @@
 
 ## 在线演示（GitHub Pages）
 
-- 地址：<https://wangchongpeng.github.io/gapminer/>（需在仓库 Settings → Pages 启用 `main` / `docs`）
+- 地址：<https://wangchongpeng.github.io/gapminer/>（已启用 GitHub Pages）
 - 内容：交互原型（演示数据，不解析真实 PDF、不调用 API）
 - 真实 MVP 需本地运行；GitHub Pages 不能运行 Node 服务
 

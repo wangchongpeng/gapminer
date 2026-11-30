@@ -170,3 +170,10 @@
 - 变更原因：GitHub Pages 静态演示页；落地页 + 交互原型副本 + 截图；明确标注演示数据与 Pages 限制；等待仓库 Settings→Pages 启用 main /docs
 - 对应 dialog.md 记录：2026-11-29 16:50 GitHub Pages 静态演示
 - 回滚方法：删除 docs/ 并提交；Pages 设置由用户在网页关闭/修改
+
+## v0.1 — 2026-11-30 22:12
+
+- 变更文件：README.md；过程证据/05-原型试用与MVP三权分立记录.md；dialog.md；CHANGELOG.md
+- 变更原因：GitHub Pages 已启用并验证；落地页/原型页/截图均 HTTP 200；补充公网地址与上线状态
+- 对应 dialog.md 记录：2026-11-30 22:12 GitHub Pages 上线验证
+- 回滚方法：文档记录；Pages 设置由用户在网页修改/关闭

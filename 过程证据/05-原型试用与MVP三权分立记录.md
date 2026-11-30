@@ -97,5 +97,5 @@
 - `docs/prototype.html`：交互原型副本（演示数据，不解析/不调用）
 - `docs/assets/result.png`：结果页截图
 - Pages 启用：仓库 Settings → Pages → Deploy from a branch → `main` / `docs` → Save（网页操作，必须由用户完成）
-- 预期地址：<https://wangchongpeng.github.io/gapminer/>
+- 已启用并验证：<https://wangchongpeng.github.io/gapminer/>（落地页/原型页/截图均 HTTP 200，2026-11-30）
 - 说明：GitHub Pages 不能运行 `06-MVP/server.js` 与 API 代理；在线页只是原型演示
